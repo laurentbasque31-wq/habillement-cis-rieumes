@@ -1609,7 +1609,7 @@
             const dateFr = formatDateFR(batch.dateEnvoi);
             const subject = `[CIS ${batch.csName}] Fiche de Suivi Enlèvement Tenues de Feu - ${dateFr} (${batch.vestesCount}V / ${batch.surpCount}S)`;
             const detailLines = batch.items.map(i => `- ${i.type} | Taille ${i.size} | ${i.barcode} (${i.action})`).join('\n');
-            const bodyText = `${toList ? 'Destinataires à coller : ' + toList + '\n\n' : ''}${appState.emailBody || ''}\n\nDétail de l'envoi du ${dateFr} (${batch.sacs} sac(s)) :\n${detailLines}`;
+            const bodyText = `${appState.emailBody || ''}\n\nDétail de l'envoi du ${dateFr} (${batch.sacs} sac(s)) :\n${detailLines}`;
 
             if (toList) copyTextSilently(toList);
 
