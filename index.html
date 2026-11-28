@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Habillement - CIS Rieumes (SDIS 31)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lecteur code-barres caméra -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Générateur PDF officiel SDIS 31 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== EN-TÊTE OFFICIEL CIS RIEUMES / SDIS 31 ==================== -->
+    <header class="bg-gradient-to-r from-[#1e3a5f] via-[#152c4a] to-[#0077b6] text-white sticky top-0 z-30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo CS Rieumes + Titre -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+                    <img id="header-logo-cs" src="./logo.png" alt="Logo CIS Rieumes" class="w-full h-full object-contain"
+                         onerror="this.style.display='none'; document.getElementById('fallback-logo-cs').classList.remove('hidden');">
+                    <svg id="fallback-logo-cs" class="hidden w-8 h-8 text-[#c1121f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-extrabold text-white text-base sm:text-xl tracking-tight leading-tight">
+                            Service Habillement • CIS Rieumes
+                        </h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#c1121f] text-white shadow-sm">
+                            Tenues de Feu
+                        </span>
+                    </div>
+                    <p id="header-subtitle" class="text-xs text-sky-100 font-medium mt-0.5">
+                        Responsable : <strong class="text-white">Sergent-Chef Hervé LAFOURCADE</strong> • Stock Tampon & Lavage SDIS 31
+                    </p>
+                </div>
+            </div>
+
+                    <!-- Badge Statut + Logo SDIS 31 -->
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex flex-col items-end text-right text-xs">
+                    <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 font-bold text-amber-300">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        Connexion cloud...
+                    </span>
+                    <span class="text-sky-200 text-[11px]">Synchro smartphone & PC CS</span>
+                </div>
+                <div class="w-14 h-12 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+                    <img id="header-logo-sdis" src="./SDIS31.png" alt="Logo SDIS 31" class="w-full h-full object-contain"
+                         onerror="this.style.display='none'; document.getElementById('fallback-logo-sdis').classList.remove('hidden');">
+                    <span id="fallback-logo-sdis" class="hidden text-[11px] font-extrabold text-[#0077b6] text-center leading-tight">SDIS<br>31</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barre de navigation des 4 onglets -->
+        <nav class="bg-white text-slate-700 border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1">
+                <button onclick="switchTab('stock')" id="tab-btn-stock" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 border-[#c1121f] text-[#c1121f] whitespace-nowrap transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    1. État du Stock (Lecture seule)
+                </button>
+                <button onclick="switchTab('envoi')" id="tab-btn-envoi" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    2. Départ Lavage / SDIS 31
+                </button>
+                <button onclick="switchTab('retour')" id="tab-btn-retour" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    3. Retour Livraison SDIS
+                    <span id="badge-attente-sdis" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-900 font-extrabold">0</span>
+                </button>
+                <button onclick="switchTab('parametres')" id="tab-btn-parametres" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    4. Paramètres & Inventaire
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== CONTENU PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 1 : ÉTAT DU STOCK (100% LECTURE SEULE)             -->
+        <!-- ========================================================= -->
+        <section id="tab-stock" class="tab-content fade-in space-y-6">
+            
+            <!-- Cartes Synthèse Globale -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Vestes Textiles au CS</span>
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <span id="kpi-vestes-reel" class="text-3xl font-extrabold text-[#1e3a5f]">0</span>
+                        <span class="text-xs font-semibold text-slate-500">/ <span id="kpi-vestes-cible">29</span> tampon cible</span>
+                    </div>
+                    <div id="kpi-vestes-ecart" class="mt-1.5 text-xs font-bold text-[#c1121f]">Manque 29 veste(s)</div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Surpantalons au CS</span>
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <span id="kpi-surp-reel" class="text-3xl font-extrabold text-[#1e3a5f]">0</span>
+                        <span class="text-xs font-semibold text-slate-500">/ <span id="kpi-surp-cible">29</span> tampon cible</span>
+                    </div>
+                    <div id="kpi-surp-ecart" class="mt-1.5 text-xs font-bold text-[#c1121f]">Manque 29 surpantalon(s)</div>
+                </div>
+
+                <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200 shadow-sm">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-900">En lavage / rép. SDIS 31</span>
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <span id="kpi-attente-total" class="text-3xl font-extrabold text-amber-700">0</span>
+                        <span class="text-xs font-semibold text-amber-900">pièce(s) partie(s)</span>
+                    </div>
+                    <div id="kpi-attente-detail" class="mt-1.5 text-xs font-medium text-amber-800">0 veste • 0 surpantalon</div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Actions Terrain</span>
+                    <div class="flex flex-col gap-2 mt-2">
+                        <button onclick="openPortiqueQuickCountModal()" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm transition text-center">
+                            📋 Comptage rapide du Portique Propre
+                        </button>
+                        <button onclick="switchTab('envoi')" class="w-full py-2 px-3 rounded-xl bg-[#c1121f] hover:bg-red-800 text-white font-bold text-xs shadow-sm transition text-center">
+                            + Préparer un départ SDIS 31
+                        </button>
+                        <button onclick="switchTab('retour')" class="w-full py-2 px-3 rounded-xl bg-[#1e3a5f] hover:bg-slate-900 text-white font-bold text-xs shadow-sm transition text-center">
+                            + Pointer un retour livraison
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bandeau info lecture seule & légende -->
+            <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="font-bold text-slate-700">Légende Stock Tampon :</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Objectif atteint (= Cible)</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Surplus (+ que Cible)</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#c1121f]"></span> Manque (- que Cible)</span>
+                </div>
+                <button type="button" onclick="openPortiqueQuickCountModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold transition">
+                    📋 Mettre à jour le portique propre (comptage visuel)
+                </button>
+            </div>
+
+            <!-- Tableaux comparatifs : Vestes & Surpantalons (100% Lecture seule, aucun bouton +/-) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- TABLEAU VESTES TEXTILES -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 bg-[#1e3a5f] text-white flex items-center justify-between">
+                        <div>
+                            <h2 class="font-extrabold text-sm tracking-wide">VESTES TEXTILES DE FEU</h2>
+                            <p class="text-xs text-sky-200">Stock Réel au CS vs Besoin Tampon Cible (29)</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold">Préfixe : VES</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-100 text-[11px] uppercase text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2.5 px-3 sm:px-4">Taille</th>
+                                    <th class="py-2.5 px-2 sm:px-4 text-center">Réel CS</th>
+                                    <th class="py-2.5 px-2 sm:px-4 text-center">Tampon</th>
+                                    <th class="py-2.5 px-2 sm:px-4 text-center">Écart</th>
+                                    <th class="py-2.5 px-3 sm:px-4 hidden sm:table-cell">Jauge</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-stock-vestes" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TABLEAU SURPANTALONS -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 bg-[#1e3a5f] text-white flex items-center justify-between">
+                        <div>
+                            <h2 class="font-extrabold text-sm tracking-wide">SURPANTALONS DE FEU</h2>
+                            <p class="text-xs text-sky-200">Stock Réel au CS vs Besoin Tampon Cible (29)</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold">Préfixe : SURP</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-100 text-[11px] uppercase text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2.5 px-3 sm:px-4">Taille</th>
+                                    <th class="py-2.5 px-2 sm:px-4 text-center">Réel CS</th>
+                                    <th class="py-2.5 px-2 sm:px-4 text-center">Tampon</th>
+                                    <th class="py-2.5 px-2 sm:px-4 text-center">Écart</th>
+                                    <th class="py-2.5 px-3 sm:px-4 hidden sm:table-cell">Jauge</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-stock-surp" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloc repliable : Liste des codes-barres actuellement en rayon au CS -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <button type="button" onclick="toggleStockBarcodesPanel()" class="w-full px-5 py-3.5 bg-slate-50 hover:bg-slate-100 border-b border-slate-200 flex items-center justify-between text-left transition">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">Voir les codes-barres répertoriés en rayon au CS (<span id="count-inventaire-codes">0</span>)</h3>
+                        <p class="text-xs text-slate-500">Liste des étiquettes scannées lors de l'inventaire initial et des retours SDIS 31</p>
+                    </div>
+                    <span id="chevron-stock-codes" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">Afficher ▼</span>
+                </button>
+                <div id="panel-stock-codes" class="hidden overflow-x-auto max-h-72">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 text-slate-600 uppercase sticky top-0">
+                            <tr>
+                                <th class="py-2.5 px-4">Code-barres complet</th>
+                                <th class="py-2.5 px-4">Article</th>
+                                <th class="py-2.5 px-4">Taille</th>
+                                <th class="py-2.5 px-4">Date d'entrée</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tracked-barcodes-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 2 : DÉPART LAVAGE / RÉPARATION (SDIS 31)           -->
+        <!-- ========================================================= -->
+        <section id="tab-envoi" class="tab-content hidden fade-in space-y-6">
+            <!-- Bandeau rappel workflow libre-service -->
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="text-xs text-[#1e3a5f] space-y-0.5">
+                    <p class="font-extrabold">ℹ️ Gestion libre-service vestiaire :</p>
+                    <p>Le scan du bac à linge sale génère la fiche SDIS 31 <strong>sans modifier le stock du portique</strong> (car les pompiers se servent librement). Pensez à faire le comptage rapide du portique juste après l'envoi.</p>
+                </div>
+                <button type="button" onclick="openPortiqueQuickCountModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm transition">
+                    📋 Comptage rapide du Portique
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-[#1e3a5f] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-bold text-base">FICHE DE SUIVI Enlèvement / Livraison (SDIS 31)</h2>
+                        <p class="text-xs text-sky-200">Scannez les tenues à envoyer, générez la fiche PDF officielle et ouvrez Outlook</p>
+                    </div>
+                    <span class="text-xs font-extrabold bg-[#c1121f] px-3 py-1 rounded-lg">Sortie de stock CS</span>
+                </div>
+
+                <div class="p-5 space-y-5">
+                    <!-- En-tête officiel de la fiche SDIS 31 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nom du CS</label>
+                            <input type="text" id="envoi-cs" value="RIEUMES" class="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nom du responsable d'envoi</label>
+                            <input type="text" id="envoi-responsable" value="Sergent-Chef Hervé LAFOURCADE" class="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-amber-800 mb-1">Date d'enlèvement</label>
+                            <input type="date" id="envoi-date" class="w-full px-3 py-2 text-sm font-bold bg-amber-50 border border-amber-300 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-emerald-800 mb-1">Nombre de sacs</label>
+                            <input type="number" id="envoi-sacs" value="1" min="1" class="w-full px-3 py-2 text-sm font-bold bg-emerald-50 border border-emerald-300 rounded-xl">
+                        </div>
+                    </div>
+
+                    <!-- Zone Scan Caméra + Saisie Rapide -->
+                    <div class="border-2 border-dashed border-sky-300 bg-sky-50/50 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#1e3a5f] flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-[#c1121f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                                Scanner ou saisir une tenue à envoyer
+                            </span>
+                            <button type="button" onclick="toggleScanner('envoi')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1e3a5f] hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                Activer Caméra Code-Barres
+                            </button>
+                        </div>
+
+                        <div id="scanner-container-envoi" class="hidden rounded-xl overflow-hidden bg-black max-w-sm mx-auto border border-slate-300">
+                            <div id="reader-envoi" class="w-full"></div>
+                            <div class="p-2 bg-slate-900 text-center">
+                                <button type="button" onclick="stopScanner()" class="text-xs text-red-400 font-bold hover:underline">Fermer la caméra</button>
+                            </div>
+                        </div>
+
+                        <form onsubmit="handleAddEnvoiForm(event)" class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="envoi-barcode-input" placeholder="Code-barres complet (ex: VES88M0432, SURP1L0480, VES104XL124)..." class="flex-1 px-3.5 py-2.5 text-sm font-mono uppercase bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#0077b6] outline-none">
+                            <select id="envoi-action-default" class="px-3 py-2.5 text-sm font-bold bg-white border border-slate-300 rounded-xl">
+                                <option value="LAVER">À laver</option>
+                                <option value="REPARER">À réparer</option>
+                                <option value="AUTRES">Autres</option>
+                            </select>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#c1121f] hover:bg-red-800 text-white font-bold text-sm shadow-sm transition">
+                                + Ajouter à la fiche
+                            </button>
+                        </form>
+
+                        <!-- Exemples rapides pour test -->
+                        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                            <span class="text-[11px] text-slate-500 font-semibold">Tests rapides :</span>
+                            <button type="button" onclick="addEnvoiItem('VES88M0432')" class="text-[11px] font-mono bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg font-bold">VES88M0432</button>
+                            <button type="button" onclick="addEnvoiItem('SURP1L0480')" class="text-[11px] font-mono bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg font-bold">SURP1L0480</button>
+                            <button type="button" onclick="addEnvoiItem('VES104XL124')" class="text-[11px] font-mono bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg font-bold">VES104XL124</button>
+                        </div>
+                    </div>
+
+                    <!-- Tableau des pièces de l'envoi -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-2.5 px-3 font-bold">Article</th>
+                                    <th class="py-2.5 px-3 font-bold">Taille</th>
+                                    <th class="py-2.5 px-3 font-bold">Code-barres complet</th>
+                                    <th class="py-2.5 px-3 font-bold">Motif</th>
+                                    <th class="py-2.5 px-3 font-bold">Autres (préciser)</th>
+                                    <th class="py-2.5 px-3 text-right font-bold">Retirer</th>
+                                </tr>
+                            </thead>
+                            <tbody id="envoi-draft-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Sélection des destinataires Outlook par cases à cocher -->
+                    <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#1e3a5f]">Destinataires Outlook sélectionnés :</span>
+                            <button type="button" onclick="switchTab('parametres')" class="text-xs font-bold text-[#0077b6] hover:underline">
+                                + Gérer / ajouter des adresses mail
+                            </button>
+                        </div>
+                        <div id="envoi-recipients-checklist" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Compteurs & Boutons validation PDF + Outlook -->
+                    <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-3 border-t border-slate-200">
+                        <div class="flex items-center gap-3">
+                            <div class="px-4 py-2 rounded-xl bg-amber-100 border border-amber-300">
+                                <span class="block text-[10px] font-bold uppercase text-amber-900">Vestes</span>
+                                <span id="envoi-count-vestes" class="text-xl font-extrabold text-amber-950">0</span>
+                            </div>
+                            <div class="px-4 py-2 rounded-xl bg-emerald-100 border border-emerald-300">
+                                <span class="block text-[10px] font-bold uppercase text-emerald-900">Surpantalons</span>
+                                <span id="envoi-count-surp" class="text-xl font-extrabold text-emerald-950">0</span>
+                            </div>
+                            <div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-300">
+                                <span class="block text-[10px] font-bold uppercase text-slate-600">Total pièces</span>
+                                <span id="envoi-count-total" class="text-xl font-extrabold text-slate-900">0</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="previewDraftPDF()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                Aperçu PDF SDIS 31
+                            </button>
+                            <button type="button" onclick="validateBatchOnly()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                Valider & Télécharger PDF seul
+                            </button>
+                            <button type="button" onclick="validateAndSendOutlook()" class="px-5 py-2.5 rounded-xl bg-[#0077b6] hover:bg-[#1e3a5f] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                Valider le départ & Générer PDF + Outlook
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 3 : RETOUR LIVRAISON SDIS 31                       -->
+        <!-- ========================================================= -->
+        <section id="tab-retour" class="tab-content hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Colonne Gauche (2/3) : Scan / Saisie des tenues reçues -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-emerald-800 text-white px-5 py-4">
+                        <h2 class="font-bold text-base">Réception Retour SDIS 31 (Entrée en Stock Réel CS)</h2>
+                        <p class="text-xs text-emerald-100">Scannez les tenues propres reçues : les nouveaux codes et nouvelles tailles sont créés automatiquement</p>
+                    </div>
+
+                    <div class="p-5 space-y-5">
+                        <!-- Date de retour -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5">
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase text-emerald-900 mb-1">Date de retour au CS</label>
+                                <input type="date" id="retour-date" class="w-full px-3 py-2 text-sm font-bold bg-white border border-emerald-300 rounded-xl">
+                            </div>
+                            <div class="text-xs text-emerald-950 flex items-center">
+                                <span><strong>Souplesse totale :</strong> Même si le SDIS 31 renvoie d'autres codes-barres ou une taille nouvelle, l'appli l'ajoute au <strong>Stock Réel</strong> et à l'inventaire des codes.</span>
+                            </div>
+                        </div>
+
+                        <!-- Zone Scan Caméra + Saisie Retour -->
+                        <div class="border-2 border-dashed border-emerald-300 bg-emerald-50/30 rounded-xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">Scanner ou saisir une tenue revenue</span>
+                                <button type="button" onclick="toggleScanner('retour')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-sm transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    Activer Caméra Code-Barres
+                                </button>
+                            </div>
+
+                            <div id="scanner-container-retour" class="hidden rounded-xl overflow-hidden bg-black max-w-sm mx-auto border border-slate-300">
+                                <div id="reader-retour" class="w-full"></div>
+                                <div class="p-2 bg-slate-900 text-center">
+                                    <button type="button" onclick="stopScanner()" class="text-xs text-red-400 font-bold hover:underline">Fermer la caméra</button>
+                                </div>
+                            </div>
+
+                            <form onsubmit="handleAddRetourForm(event)" class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="retour-barcode-input" placeholder="Code-barres reçu (ex: VES96M0899, SURP4L0123)..." class="flex-1 px-3.5 py-2.5 text-sm font-mono uppercase bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-700 outline-none">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition">
+                                    + Ajouter au retour
+                                </button>
+                            </form>
+
+                            <!-- Ajout manuel si code-barres illisible -->
+                            <div class="pt-2 border-t border-emerald-200/70 flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold text-slate-600">Ou ajout direct par taille :</span>
+                                <select id="retour-manual-type" onchange="populateRetourManualSizes()" class="text-xs font-bold bg-white border border-slate-300 rounded-xl px-2.5 py-1.5">
+                                    <option value="VESTE">Veste textile</option>
+                                    <option value="SURPANTALON">Surpantalon</option>
+                                </select>
+                                <select id="retour-manual-size" class="text-xs font-bold bg-white border border-slate-300 rounded-xl px-2.5 py-1.5"></select>
+                                <button type="button" onclick="addManualRetourItem()" class="text-xs bg-white hover:bg-emerald-100 text-emerald-900 font-bold border border-emerald-300 px-3 py-1.5 rounded-xl transition">
+                                    + Ajouter cette taille
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tableau des pièces pointées au retour -->
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-100 text-[11px] uppercase text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-2.5 px-3">Type reçu</th>
+                                        <th class="py-2.5 px-3">Taille reçue (modifiable)</th>
+                                        <th class="py-2.5 px-3">Code-barres complet</th>
+                                        <th class="py-2.5 px-3 text-right">Retirer</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="retour-draft-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                            <div class="text-xs font-bold text-slate-700">
+                                Total à réintégrer au stock CS : <span id="retour-count-total" class="text-base font-extrabold text-emerald-700">0</span> pièce(s)
+                            </div>
+                            <button type="button" onclick="validateRetourBatch()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition">
+                                ✓ Valider l'entrée en Stock Réel CS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite (1/3) : Bons en attente & Historique -->
+                <div class="space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-amber-600 text-white px-4 py-3.5">
+                            <h3 class="font-bold text-sm">Bons d'envoi SDIS 31</h3>
+                            <p class="text-[11px] text-amber-100">Solder un bon en 1 clic, réimprimer PDF ou relancer Outlook</p>
+                        </div>
+                        <div id="batches-history-list" class="p-4 space-y-3 max-h-[380px] overflow-y-auto"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-800 text-white px-4 py-3">
+                            <h3 class="font-bold text-sm">Historique des retours validés</h3>
+                        </div>
+                        <div id="returns-history-list" class="p-4 space-y-2 max-h-[240px] overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 4 : PARAMÈTRES & INVENTAIRE                        -->
+        <!-- ========================================================= -->
+        <section id="tab-parametres" class="tab-content hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Colonne 1 : Identité CS, Gestion complète des Mails & Logos PNG -->
+                <div class="space-y-6">
+                    <!-- Identité Responsable & CS -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-5 py-3.5 bg-[#1e3a5f] text-white">
+                            <h3 class="font-bold text-sm">Identité du Centre & du Responsable</h3>
+                        </div>
+                        <form onsubmit="saveIdentitySettings(event)" class="p-5 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nom du CS</label>
+                                    <input type="text" id="param-cs-name" class="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-xl bg-slate-50">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Grade & Nom du responsable</label>
+                                    <input type="text" id="param-resp-name" class="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-xl bg-slate-50">
+                                </div>
+                            </div>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#1e3a5f] hover:bg-slate-900 text-white font-bold text-xs transition">
+                                Enregistrer l'identité
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Gestion dynamique des adresses e-mail Outlook (Verrouillée) -->
+                    <div class="bg-white rounded-2xl border-2 border-sky-300 shadow-sm overflow-hidden">
+                        <button type="button" onclick="toggleSecureEmailsZone()" class="w-full px-4 sm:px-5 py-4 bg-sky-50 hover:bg-sky-100/80 flex items-center justify-between gap-3 text-left transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#0077b6] text-white flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-sm sm:text-base text-[#1e3a5f]">Carnet d'adresses Outlook & Message type</h3>
+                                    <p class="text-xs text-slate-600">Protégé contre les suppressions accidentelles (<span id="emails-lock-summary">3 adresses</span>)</p>
+                                </div>
+                            </div>
+                            <span id="secure-emails-btn-label" class="px-3.5 py-2.5 rounded-xl bg-[#0077b6] text-white font-bold text-xs shadow-sm shrink-0">
+                                Déverrouiller ▼
+                            </span>
+                        </button>
+
+                        <div id="secure-emails-zone" class="hidden p-4 sm:p-5 border-t border-sky-200 space-y-4 bg-sky-50/20">
+                            <div id="param-emails-list" class="space-y-2.5"></div>
+
+                            <form onsubmit="addEmailRecipient(event)" class="bg-white p-3.5 rounded-xl border border-sky-200 space-y-2.5">
+                                <p class="text-xs font-extrabold text-[#1e3a5f]">+ Ajouter un nouveau destinataire e-mail</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <input type="text" id="new-mail-label" required placeholder="Libellé (ex: Chef de Centre Rieumes)" class="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl">
+                                    <input type="email" id="new-mail-address" required placeholder="adresse@sdis31.fr" class="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                        <input type="checkbox" id="new-mail-checked" checked class="rounded text-[#0077b6]">
+                                        Coché par défaut lors d'un envoi
+                                    </label>
+                                    <button type="submit" class="px-4 py-1.5 rounded-xl bg-[#0077b6] hover:bg-[#1e3a5f] text-white font-bold text-xs transition">
+                                        Ajouter l'adresse
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Message type accompagnant la fiche PDF</label>
+                                <textarea id="param-email-body" rows="4" onchange="saveEmailBody(this.value)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne 2 : Stock Tampon Cible (Verrouillé), Inventaire (Verrouillé) & Sauvegarde -->
+                <div class="space-y-6">
+                    <!-- ZONE VERROUILLÉE 1 : STOCK TAMPON IDÉAL (CIBLE CS RIEUMES) -->
+                    <div class="bg-white rounded-2xl border-2 border-sky-300 shadow-sm overflow-hidden">
+                        <button type="button" onclick="toggleSecureTamponZone()" class="w-full px-4 sm:px-5 py-4 bg-sky-50 hover:bg-sky-100/80 flex items-center justify-between gap-3 text-left transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#0077b6] text-white flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-sm sm:text-base text-[#1e3a5f]">Réglage du Stock Tampon Idéal</h3>
+                                    <p class="text-xs text-slate-600">Protégé contre les clics accidentels (<span id="tampon-lock-summary">29 vestes / 29 surp.</span>)</p>
+                                </div>
+                            </div>
+                            <span id="secure-tampon-btn-label" class="px-3.5 py-2.5 rounded-xl bg-[#0077b6] text-white font-bold text-xs shadow-sm shrink-0">
+                                Déverrouiller ▼
+                            </span>
+                        </button>
+
+                        <div id="secure-tampon-zone" class="hidden p-4 sm:p-5 border-t border-sky-200 space-y-5 bg-sky-50/20">
+                            <!-- Ajout d'une nouvelle taille -->
+                            <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                                <h4 class="font-bold text-xs uppercase tracking-wider text-[#1e3a5f]">+ Créer une nouvelle taille</h4>
+                                <form onsubmit="addNewSizeParam(event)" class="flex flex-col sm:flex-row gap-2">
+                                    <select id="param-add-size-type" class="px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                                        <option value="VESTE">Veste textile</option>
+                                        <option value="SURPANTALON">Surpantalon</option>
+                                    </select>
+                                    <input type="text" id="param-add-size-name" required placeholder="Taille (ex: 112 XL)" class="flex-1 px-3 py-2.5 text-sm uppercase border border-slate-300 rounded-xl">
+                                    <input type="number" id="param-add-size-target" value="0" min="0" placeholder="Cible" class="w-full sm:w-24 px-3 py-2.5 text-sm font-bold border border-slate-300 rounded-xl">
+                                    <button type="submit" class="px-4 py-2.5 bg-[#c1121f] hover:bg-red-800 text-white font-bold text-xs rounded-xl">Ajouter</button>
+                                </form>
+                            </div>
+
+                            <!-- Édition des quantités cibles -->
+                            <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                                <h4 class="font-bold text-xs uppercase tracking-wider text-slate-700">Quantités cibles par taille (CIS Rieumes)</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-96 overflow-y-auto text-xs">
+                                    <div>
+                                        <h5 class="font-extrabold text-[#1e3a5f] uppercase mb-2">Vestes (Total : <span id="param-sum-vestes">29</span>)</h5>
+                                        <div id="param-targets-vestes" class="space-y-2"></div>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-extrabold text-[#1e3a5f] uppercase mb-2">Surpantalons (Total : <span id="param-sum-surp">29</span>)</h5>
+                                        <div id="param-targets-surp" class="space-y-2"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ZONE VERROUILLÉE 2 : INVENTAIRE PHYSIQUE & AJUSTEMENT MANUEL -->
+                    <div class="bg-white rounded-2xl border-2 border-amber-300 shadow-sm overflow-hidden">
+                        <button type="button" onclick="toggleSecureInventoryZone()" class="w-full px-4 sm:px-5 py-4 bg-amber-50 hover:bg-amber-100/80 flex items-center justify-between gap-3 text-left transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
+                                    <svg id="secure-lock-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-sm sm:text-base text-amber-950">Inventaire physique & Stock Réel</h3>
+                                    <p class="text-xs text-amber-800">Scanner le stock de départ du CS ou corriger une quantité</p>
+                                </div>
+                            </div>
+                            <span id="secure-zone-btn-label" class="px-3.5 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs shadow-sm shrink-0">
+                                Déverrouiller ▼
+                            </span>
+                        </button>
+
+                        <div id="secure-inventory-zone" class="hidden p-4 sm:p-5 border-t border-amber-200 space-y-6 bg-amber-50/20">
+                            
+                            <!-- A) Scanner d'inventaire initial / comptage physique anti-doublon -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 shadow-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-extrabold text-sm text-[#1e3a5f] flex items-center gap-2">
+                                            <span class="px-2 py-0.5 rounded bg-[#1e3a5f] text-white text-[10px]">ÉTAPE 1</span>
+                                            Scanner d'inventaire initial (Anti-doublon)
+                                        </h4>
+                                        <p class="text-xs text-slate-600 mt-0.5">
+                                            Scannez à la chaîne toutes les tenues présentes au CS.
+                                        </p>
+                                    </div>
+                                    <button type="button" onclick="toggleScanner('inventaire')" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1e3a5f] hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        Activer Caméra Inventaire
+                                    </button>
+                                </div>
+
+                                <div id="scanner-container-inventaire" class="hidden rounded-xl overflow-hidden bg-black max-w-sm mx-auto border border-slate-300">
+                                    <div id="reader-inventaire" class="w-full"></div>
+                                    <div class="p-2.5 bg-slate-900 text-center">
+                                        <button type="button" onclick="stopScanner()" class="text-xs text-red-400 font-bold hover:underline">Fermer la caméra</button>
+                                    </div>
+                                </div>
+
+                                <form onsubmit="handleAddInventoryForm(event)" class="flex flex-col sm:flex-row gap-2">
+                                    <input type="text" id="inventaire-barcode-input" placeholder="Code-barres (ex: VES88M0432)..." class="flex-1 px-3.5 py-2.5 text-sm font-mono uppercase bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1e3a5f] outline-none">
+                                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                        + Enregistrer en Stock
+                                    </button>
+                                </form>
+
+                                <!-- Alerte visuelle anti-doublon -->
+                                <div id="inventaire-duplicate-alert" class="hidden p-3 rounded-xl bg-red-100 border border-red-300 text-[#c1121f] text-xs font-extrabold flex items-center gap-2">
+                                    <span>⚠️ DOUBLON BLOQUÉ :</span>
+                                    <span id="inventaire-duplicate-msg">Ce code-barres est déjà enregistré en stock !</span>
+                                </div>
+
+                                <!-- Liste des derniers codes scannés en inventaire -->
+                                <div class="border-t border-slate-100 pt-3">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-bold text-slate-700">Étiquettes enregistrées (<span id="inv-list-count">0</span>) :</span>
+                                    </div>
+                                    <div id="inventaire-codes-pills" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+                                </div>
+
+                                <!-- Boutons de remise à zéro & sauvegarde -->
+                                <div class="pt-3 border-t border-slate-200 flex flex-wrap gap-2">
+                                    <button type="button" onclick="confirmResetToZero()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs transition">
+                                        Remettre le Stock Réel à 0
+                                    </button>
+                                    <button type="button" onclick="resetAllForProduction()" class="px-3.5 py-2 rounded-xl bg-[#c1121f] hover:bg-red-800 text-white font-bold text-xs transition">
+                                        🧹 Effacer tous les tests (Départ réel vierge)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- B) Sauvegarde / Restauration fichier JSON -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+                                <h4 class="font-bold text-xs uppercase tracking-wider text-slate-700">Sauvegarde locale de secours (JSON)</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="exportDataJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+                                        Exporter la sauvegarde (.json)
+                                    </button>
+                                    <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer transition">
+                                        Restaurer un fichier (.json)
+                                        <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Conteneur Notifications Toast -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs"></div>
+
+    <!-- ==================== MODALE DE CONFIRMATION PERSONNALISÉE ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="bg-[#1e3a5f] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="confirm-modal-title" class="font-extrabold text-sm sm:text-base">Confirmation</h3>
+                <button type="button" onclick="closeConfirmModal()" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center">✕</button>
+            </div>
+            <div class="p-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <p id="confirm-modal-message">Voulez-vous vraiment continuer ?</p>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition">
+                    Annuler
+                </button>
+                <button type="button" id="confirm-modal-ok-btn" class="px-4 py-2 rounded-xl bg-[#c1121f] hover:bg-red-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                    Oui, confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE COMPTAGE RAPIDE DU PORTIQUE PROPRE ==================== -->
+    <div id="portique-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-2 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h3 class="font-extrabold text-sm sm:text-base">📋 Comptage du Portique Propre (Panier sécurisé)</h3>
+                    <p class="text-[11px] text-emerald-100">Démarre à 0 tout seul • Votre Stock Réel ne bouge que lorsque vous validez à la fin</p>
+                </div>
+                <button type="button" onclick="cancelPortiqueQuickCountModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" title="Annuler sans modifier le stock">✕</button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- Zone Scanner Caméra & Saisie pour le Portique Propre -->
+                <div class="bg-emerald-50/80 border-2 border-dashed border-emerald-400 rounded-xl p-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
+                            Tenues comptées sur le portique : <span id="portique-scan-session-count" class="text-sm px-2 py-0.5 rounded bg-emerald-700 text-white">0</span>
+                        </span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="toggleScanner('portique')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-sm transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                Activer Caméra Portique
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="scanner-container-portique" class="hidden rounded-xl overflow-hidden bg-black max-w-sm mx-auto border border-slate-300">
+                        <div id="reader-portique" class="w-full"></div>
+                        <div class="p-2 bg-slate-900 text-center">
+                            <button type="button" onclick="stopScanner()" class="text-xs text-red-400 font-bold hover:underline">Fermer la caméra</button>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleAddPortiqueScanForm(event)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="portique-barcode-input" placeholder="Code-barres sur le portique (ex: VES96M0347)..." class="flex-1 px-3.5 py-2 text-sm font-mono uppercase bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-700 outline-none">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                            + Compter la tenue
+                        </button>
+                    </form>
+
+                    <!-- Alerte doublon lors du scan du portique -->
+                    <div id="portique-duplicate-alert" class="hidden p-2.5 rounded-xl bg-red-100 border border-red-300 text-[#c1121f] text-xs font-extrabold">
+                        ⚠️ Déjà comptée dans ce panier : <span id="portique-duplicate-msg"></span>
+                    </div>
+
+                    <!-- Pilules des tenues scannées pendant ce comptage -->
+                    <div id="portique-scanned-pills" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+                </div>
+
+                <!-- Récapitulatif temporaire par taille (ajustable aussi au doigt si code illisible) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Colonne Vestes Portique -->
+                    <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5">
+                        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200">
+                            <span class="font-extrabold text-xs uppercase text-[#1e3a5f]">Vestes comptées</span>
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#1e3a5f] text-white">Total : <span id="modal-portique-sum-vestes">0</span></span>
+                        </div>
+                        <div id="modal-portique-list-vestes" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Colonne Surpantalons Portique -->
+                    <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5">
+                        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200">
+                            <span class="font-extrabold text-xs uppercase text-[#1e3a5f]">Surpantalons comptés</span>
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#1e3a5f] text-white">Total : <span id="modal-portique-sum-surp">0</span></span>
+                        </div>
+                        <div id="modal-portique-list-surp" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
+                <button type="button" onclick="cancelPortiqueQuickCountModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition">
+                    Annuler (garder l'ancien stock)
+                </button>
+                <button type="button" onclick="commitPortiqueQuickCountModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                    ✓ Valider & Remplacer le Stock Réel (<span id="portique-commit-total">0</span>)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Synchronisation Cloud Firebase / Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let stateDocRef = null;
+        let isApplyingRemoteUpdate = false;
+
+        async function initCloudSync() {
+            const badge = document.getElementById('cloud-status-badge');
+            try {
+                // Configuration Firebase dédiée au projet Habillement-CIS-Rieumes
+                const defaultFirebaseConfig = {
+                    apiKey: "AIzaSyDhPOgrECVWpiCw_nrTWkPJ6eH4w2CN9zM",
+                    authDomain: "habillement-cis-rieumes.firebaseapp.com",
+                    projectId: "habillement-cis-rieumes",
+                    storageBucket: "habillement-cis-rieumes.firebasestorage.app",
+                    messagingSenderId: "271887134",
+                    appId: "1:271887134:web:c508fd3e60c4131899f70f"
+                };
+
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'cis-rieumes-habillement';
+                const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                    ? JSON.parse(__firebase_config)
+                    : defaultFirebaseConfig;
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                // Document partagé du CIS Rieumes pour synchroniser PC + Smartphone d'Hervé
+                stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'habillement_cis', 'rieumes_etat_global');
+
+                onSnapshot(stateDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const remoteData = snap.data();
+                        if (remoteData && remoteData.payload) {
+                            isApplyingRemoteUpdate = true;
+                            window.appState = { ...window.getDefaultState(), ...JSON.parse(remoteData.payload) };
+                            window.initAppUI();
+                            isApplyingRemoteUpdate = false;
+                        }
+                    } else {
+                        window.pushStateToCloud();
+                    }
+                    if (badge) {
+                        badge.className = "inline-flex items-center gap-1.5 font-bold text-emerald-300";
+                        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sauvegarde Cloud active`;
+                    }
+                }, (err) => {
+                    if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> Erreur synchro cloud`;
+                });
+            } catch (e) {
+                if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mode local actif`;
+            }
+        }
+
+        window.pushStateToCloud = async function() {
+            if (!db || !currentUser || !stateDocRef || isApplyingRemoteUpdate) return;
+            try {
+                // On exclut logosCache du document cloud pour garder un payload ultra-léger (< 1 Mo)
+                const stateCopy = { ...window.appState, logosCache: { cs: null, sdis: null } };
+                await setDoc(stateDocRef, {
+                    payload: JSON.stringify(stateCopy),
+                    updatedAt: new Date().toISOString(),
+                    updatedBy: currentUser.uid
+                });
+            } catch (e) {
+                console.error("Erreur sauvegarde cloud :", e);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCloudSync();
+        });
+    </script>
+
+    <!-- ==================== SCRIPT PRINCIPAL DE L'APPLICATION ==================== -->
+    <script>
+        let html5QrScanner = null;
+        let pendingConfirmCallback = null;
+
+        // ==================== MODALE DE CONFIRMATION PERSONNALISÉE ====================
+        window.openConfirmModal = function(title, message, confirmLabel, onConfirm) {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-message').textContent = message;
+            const okBtn = document.getElementById('confirm-modal-ok-btn');
+            okBtn.textContent = confirmLabel || 'Oui, supprimer';
+            pendingConfirmCallback = onConfirm;
+
+            okBtn.onclick = () => {
+                const cb = pendingConfirmCallback;
+                closeConfirmModal();
+                if (typeof cb === 'function') cb();
+            };
+
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeConfirmModal = function() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmCallback = null;
+        };
+
+        // ==================== COMPTAGE RAPIDE DU PORTIQUE PROPRE (PANIER TEMPORAIRE SÉCURISÉ) ====================
+        let portiqueDraftScanned = [];
+        let portiqueDraftCounts = { VESTE: {}, SURPANTALON: {} };
+
+        window.openPortiqueQuickCountModal = function() {
+            // Démarre toujours proprement à 0 dans un panier temporaire sans toucher au Stock Réel existant
+            portiqueDraftScanned = [];
+            portiqueDraftCounts = { VESTE: {}, SURPANTALON: {} };
+            (appState.sizes.VESTE || []).forEach(sz => portiqueDraftCounts.VESTE[sz] = 0);
+            (appState.sizes.SURPANTALON || []).forEach(sz => portiqueDraftCounts.SURPANTALON[sz] = 0);
+
+            const dupBox = document.getElementById('portique-duplicate-alert');
+            if (dupBox) dupBox.classList.add('hidden');
+            renderPortiqueQuickCountModal();
+            const modal = document.getElementById('portique-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.cancelPortiqueQuickCountModal = function() {
+            stopScanner();
+            const modal = document.getElementById('portique-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            showToast("Comptage annulé : votre stock officiel est resté intact.", "info");
+        };
+
+        window.commitPortiqueQuickCountModal = function() {
+            const totalCounted = Object.values(portiqueDraftCounts.VESTE).reduce((a, b) => a + b, 0)
+                               + Object.values(portiqueDraftCounts.SURPANTALON).reduce((a, b) => a + b, 0);
+
+            const applyReplacement = () => {
+                stopScanner();
+                // Remplace d'un seul coup le Stock Réel par le comptage du portique
+                Object.keys(appState.stockReel.VESTE).forEach(k => appState.stockReel.VESTE[k] = 0);
+                Object.keys(appState.stockReel.SURPANTALON).forEach(k => appState.stockReel.SURPANTALON[k] = 0);
+
+                Object.entries(portiqueDraftCounts.VESTE).forEach(([sz, qty]) => {
+                    ensureSizeExists('VESTE', sz);
+                    appState.stockReel.VESTE[sz] = qty;
+                });
+                Object.entries(portiqueDraftCounts.SURPANTALON).forEach(([sz, qty]) => {
+                    ensureSizeExists('SURPANTALON', sz);
+                    appState.stockReel.SURPANTALON[sz] = qty;
+                });
+
+                appState.inventaireCodes = JSON.parse(JSON.stringify(portiqueDraftScanned));
+                saveState();
+                renderStockDashboard();
+                populateRetourManualSizes();
+
+                const modal = document.getElementById('portique-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                showToast(`Stock Réel mis à jour avec les ${totalCounted} tenue(s) du portique !`, "success");
+            };
+
+            if (totalCounted === 0) {
+                openConfirmModal(
+                    "Portique vide (0 tenue comptée)",
+                    "Vous n'avez compté aucune tenue dans ce panier. Voulez-vous vraiment enregistrer un Stock Réel à 0 sur tout le portique ?",
+                    "Oui, mettre le portique à 0",
+                    applyReplacement
+                );
+            } else {
+                applyReplacement();
+            }
+        };
+
+        window.handleAddPortiqueScanForm = function(e) {
+            e.preventDefault();
+            const input = document.getElementById('portique-barcode-input');
+            if (!input.value.trim()) return;
+            addPortiqueScanItem(input.value);
+            input.value = '';
+            input.focus();
+        };
+
+        window.addPortiqueScanItem = function(rawCode) {
+            const parsed = parseBarcodeSDIS(rawCode);
+            if (!parsed.barcode) return;
+
+            const dupBox = document.getElementById('portique-duplicate-alert');
+            const dupMsg = document.getElementById('portique-duplicate-msg');
+
+            if (portiqueDraftScanned.some(c => c.barcode === parsed.barcode)) {
+                playBeep(260);
+                if (dupBox && dupMsg) {
+                    dupMsg.textContent = `${parsed.barcode} (${parsed.size})`;
+                    dupBox.classList.remove('hidden');
+                }
+                showToast(`Déjà comptée : ${parsed.barcode}`, 'error');
+                return;
+            }
+
+            if (dupBox) dupBox.classList.add('hidden');
+            playBeep(880);
+
+            ensureSizeExists(parsed.type, parsed.size);
+            if (typeof portiqueDraftCounts[parsed.type][parsed.size] !== 'number') {
+                portiqueDraftCounts[parsed.type][parsed.size] = 0;
+            }
+            portiqueDraftCounts[parsed.type][parsed.size] += 1;
+
+            portiqueDraftScanned.unshift({
+                barcode: parsed.barcode,
+                type: parsed.type,
+                size: parsed.size,
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            renderPortiqueQuickCountModal();
+            showToast(`Panier portique +1 : ${parsed.type === 'VESTE' ? 'Veste' : 'Surpantalon'} ${parsed.size}`, 'success');
+        };
+
+        window.removePortiqueScannedItem = function(barcode) {
+            const entry = portiqueDraftScanned.find(c => c.barcode === barcode);
+            if (!entry) return;
+            portiqueDraftScanned = portiqueDraftScanned.filter(c => c.barcode !== barcode);
+            if (portiqueDraftCounts[entry.type] && typeof portiqueDraftCounts[entry.type][entry.size] === 'number') {
+                portiqueDraftCounts[entry.type][entry.size] = Math.max(0, portiqueDraftCounts[entry.type][entry.size] - 1);
+            }
+            renderPortiqueQuickCountModal();
+        };
+
+        window.adjustPortiqueCount = function(type, size, delta) {
+            ensureSizeExists(type, size);
+            const current = portiqueDraftCounts[type][size] || 0;
+            portiqueDraftCounts[type][size] = Math.max(0, current + delta);
+            renderPortiqueQuickCountModal();
+        };
+
+        function renderPortiqueQuickCountModal() {
+            const countEl = document.getElementById('portique-scan-session-count');
+            if (countEl) countEl.textContent = portiqueDraftScanned.length;
+
+            const pillsEl = document.getElementById('portique-scanned-pills');
+            if (pillsEl) {
+                if (portiqueDraftScanned.length === 0) {
+                    pillsEl.innerHTML = `<span class="text-[11px] text-slate-500">Le panier démarre à 0 : bippez les tenues pendues sur le portique.</span>`;
+                } else {
+                    pillsEl.innerHTML = portiqueDraftScanned.map(c => `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[11px] font-mono font-bold text-emerald-950 shadow-2xs">
+                            ${c.barcode} <span class="text-emerald-700">(${c.size})</span>
+                            <button type="button" onclick="removePortiqueScannedItem('${c.barcode}')" class="text-[#c1121f] hover:text-red-900 ml-1">✕</button>
+                        </span>
+                    `).join('');
+                }
+            }
+
+            let grandTotal = 0;
+            const renderGroup = (type, listId, sumId) => {
+                const container = document.getElementById(listId);
+                if (!container) return;
+                let total = 0;
+                const sizes = appState.sizes[type] || [];
+                container.innerHTML = sizes.map(sz => {
+                    const draftQty = (portiqueDraftCounts[type] && portiqueDraftCounts[type][sz]) || 0;
+                    const cible = (appState.stockCible[type] && appState.stockCible[type][sz]) || 0;
+                    total += draftQty;
+                    return `
+                    <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-2xs">
+                        <div>
+                            <span class="font-extrabold text-sm text-slate-900">${sz}</span>
+                            <span class="block text-[10px] font-semibold text-slate-400">Tampon cible : ${cible}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="adjustPortiqueCount('${type}', '${sz}', -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-red-100 text-slate-800 hover:text-[#c1121f] font-extrabold text-lg flex items-center justify-center active:scale-95 transition">−</button>
+                            <span class="w-8 text-center font-extrabold text-base text-emerald-800">${draftQty}</span>
+                            <button type="button" onclick="adjustPortiqueCount('${type}', '${sz}', 1)" class="w-9 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold text-lg flex items-center justify-center active:scale-95 transition">+</button>
+                        </div>
+                    </div>`;
+                }).join('');
+                const sumEl = document.getElementById(sumId);
+                if (sumEl) sumEl.textContent = total;
+                grandTotal += total;
+            };
+
+            renderGroup('VESTE', 'modal-portique-list-vestes', 'modal-portique-sum-vestes');
+            renderGroup('SURPANTALON', 'modal-portique-list-surp', 'modal-portique-sum-surp');
+
+            const commitTotalEl = document.getElementById('portique-commit-total');
+            if (commitTotalEl) commitTotalEl.textContent = grandTotal;
+        }
+
+        // ==================== ÉTAT PAR DÉFAUT & PERSISTANCE ====================
+        window.getDefaultState = function() {
+            return {
+                csName: "RIEUMES",
+                responsable: "Sergent-Chef Hervé LAFOURCADE",
+                emailRecipients: [
+                    { id: "m1", label: "Service Habillement SDIS 31", email: "habillement@sdis31.fr", checked: true },
+                    { id: "m2", label: "Groupement Logistique SDIS 31", email: "logistique.habillement@sdis31.fr", checked: true },
+                    { id: "m3", label: "Copie CS Rieumes", email: "cs.rieumes@sdis31.fr", checked: false }
+                ],
+                emailBody: "Bonjour,\n\nVeuillez trouver ci-joint la fiche de suivi d'enlèvement des tenues de feu du CIS Rieumes pour lavage / réparation.\n\nCordialement,\nSergent-Chef Hervé LAFOURCADE\nResponsable Habillement - CIS Rieumes",
+                sizes: {
+                    VESTE: ["80 C", "80 M", "88 C", "88 M", "88 L", "96 C", "96 M", "96 L", "104 M", "104 L", "104 XL", "112 M", "112 L"],
+                    SURPANTALON: ["0 C", "0 M", "1 C", "1 M", "1 L", "2 C", "2 M", "2 L", "3 C", "3 M", "3 L", "4 M", "4 L"]
+                },
+                stockCible: {
+                    VESTE: { "80 C": 1, "80 M": 2, "88 C": 2, "88 M": 4, "88 L": 2, "96 C": 2, "96 M": 5, "96 L": 3, "104 M": 3, "104 L": 2, "104 XL": 1, "112 M": 1, "112 L": 1 },
+                    SURPANTALON: { "0 C": 1, "0 M": 2, "1 C": 2, "1 M": 5, "1 L": 4, "2 C": 2, "2 M": 5, "2 L": 3, "3 C": 1, "3 M": 2, "3 L": 1, "4 M": 1, "4 L": 0 }
+                },
+                stockReel: {
+                    VESTE: { "80 C": 0, "80 M": 0, "88 C": 0, "88 M": 0, "88 L": 0, "96 C": 0, "96 M": 0, "96 L": 0, "104 M": 0, "104 L": 0, "104 XL": 0, "112 M": 0, "112 L": 0 },
+                    SURPANTALON: { "0 C": 0, "0 M": 0, "1 C": 0, "1 M": 0, "1 L": 0, "2 C": 0, "2 M": 0, "2 L": 0, "3 C": 0, "3 M": 0, "3 L": 0, "4 M": 0, "4 L": 0 }
+                },
+                inventaireCodes: [],
+                envoiDraft: [],
+                retourDraft: [],
+                batches: [],
+                returns: [],
+                logosCache: { cs: null, sdis: null }
+            };
+        };
+
+        const STORAGE_KEY = 'cis_rieumes_habillement_v2';
+        window.appState = loadState();
+        let activeScannerMode = null;
+        let lastScannedBarcode = '';
+        let lastScannedTimestamp = 0;
+        let isSecureZoneUnlocked = false;
+        let isTamponZoneUnlocked = false;
+        let isEmailsZoneUnlocked = false;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return window.getDefaultState();
+                return { ...window.getDefaultState(), ...JSON.parse(raw) };
+            } catch (e) {
+                return window.getDefaultState();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn("Stockage local plein :", e);
+            }
+            if (typeof window.pushStateToCloud === 'function') {
+                window.pushStateToCloud();
+            }
+        }
+
+        // ==================== PARSEUR INTELLIGENT CODE-BARRES SDIS 31 ====================
+        function parseBarcodeSDIS(raw) {
+            const clean = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+            if (!clean) return { barcode: '', type: 'VESTE', size: '96 M' };
+
+            let type = 'VESTE';
+            let rest = clean;
+            if (clean.startsWith('SURP')) {
+                type = 'SURPANTALON';
+                rest = clean.slice(4);
+            } else if (clean.startsWith('VES')) {
+                type = 'VESTE';
+                rest = clean.slice(3);
+            } else if (clean.startsWith('VE')) {
+                type = 'VESTE';
+                rest = clean.slice(2);
+            }
+
+            let size = '';
+            if (type === 'VESTE') {
+                const m = rest.match(/^(80|88|96|104|112|120)(XL|XXL|C|M|L)/);
+                if (m) size = `${m[1]} ${m[2]}`;
+            } else {
+                const m = rest.match(/^([0-6])(XL|XXL|C|M|L)/);
+                if (m) size = `${m[1]} ${m[2]}`;
+            }
+
+            if (!size) {
+                size = type === 'VESTE' ? '96 M' : '1 M';
+            }
+            return { barcode: clean, type, size };
+        }
+
+        function ensureSizeExists(type, size) {
+            if (!appState.sizes[type]) appState.sizes[type] = [];
+            if (!appState.sizes[type].includes(size)) {
+                appState.sizes[type].push(size);
+            }
+            if (typeof appState.stockReel[type][size] !== 'number') appState.stockReel[type][size] = 0;
+            if (typeof appState.stockCible[type][size] !== 'number') appState.stockCible[type][size] = 0;
+        }
+
+        // ==================== NAVIGATION & INTERFACE ====================
+        window.switchTab = function(tabName) {
+            stopScanner();
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-[#c1121f]', 'text-[#c1121f]', 'font-bold');
+                btn.classList.add('border-transparent', 'text-slate-600', 'font-semibold');
+            });
+
+            const target = document.getElementById(`tab-${tabName}`);
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (target) target.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.remove('border-transparent', 'text-slate-600', 'font-semibold');
+                activeBtn.classList.add('border-[#c1121f]', 'text-[#c1121f]', 'font-bold');
+            }
+        };
+
+        window.initAppUI = function() {
+            const today = new Date().toISOString().split('T')[0];
+            const envoiDateEl = document.getElementById('envoi-date');
+            const retourDateEl = document.getElementById('retour-date');
+            if (envoiDateEl && !envoiDateEl.value) envoiDateEl.value = today;
+            if (retourDateEl && !retourDateEl.value) retourDateEl.value = today;
+
+            const envoiCs = document.getElementById('envoi-cs');
+            const envoiResp = document.getElementById('envoi-responsable');
+            if (envoiCs) envoiCs.value = appState.csName || 'RIEUMES';
+            if (envoiResp) envoiResp.value = appState.responsable || 'Sergent-Chef Hervé LAFOURCADE';
+
+            const sub = document.getElementById('header-subtitle');
+            if (sub) {
+                sub.innerHTML = `Responsable : <strong class="text-white">${appState.responsable}</strong> • Stock Tampon & Lavage SDIS 31`;
+            }
+
+            renderStockDashboard();
+            renderEnvoiDraft();
+            renderEnvoiRecipientsChecklist();
+            renderRetourDraft();
+            populateRetourManualSizes();
+            renderHistories();
+            renderSettings();
+        };
+
+        // ==================== ONGLET 1 : TABLEAU DE BORD STOCK ====================
+        function renderStockDashboard() {
+            let vReel = 0, vCible = 0, sReel = 0, sCible = 0;
+
+            const buildRows = (type, tbodyId) => {
+                const tbody = document.getElementById(tbodyId);
+                if (!tbody) return;
+                const sizes = appState.sizes[type] || [];
+                tbody.innerHTML = sizes.map(sz => {
+                    const reel = (appState.stockReel[type] && appState.stockReel[type][sz]) || 0;
+                    const cible = (appState.stockCible[type] && appState.stockCible[type][sz]) || 0;
+                    const ecart = reel - cible;
+                    if (type === 'VESTE') { vReel += reel; vCible += cible; }
+                    else { sReel += reel; sCible += cible; }
+
+                    let badgeHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">OK (0)</span>`;
+                    let barColor = 'bg-emerald-500';
+                    if (ecart < 0) {
+                        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-[#c1121f]">${ecart}</span>`;
+                        barColor = 'bg-[#c1121f]';
+                    } else if (ecart > 0) {
+                        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">+${ecart}</span>`;
+                        barColor = 'bg-sky-500';
+                    }
+
+                    const pct = cible > 0 ? Math.min(100, Math.round((reel / cible) * 100)) : (reel > 0 ? 100 : 0);
+
+                    return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 sm:px-4 font-extrabold text-slate-900">${sz}</td>
+                        <td class="py-2.5 px-2 sm:px-4 text-center font-extrabold text-base text-[#1e3a5f]">${reel}</td>
+                        <td class="py-2.5 px-2 sm:px-4 text-center font-semibold text-slate-500">${cible}</td>
+                        <td class="py-2.5 px-2 sm:px-4 text-center">${badgeHtml}</td>
+                        <td class="py-2.5 px-3 sm:px-4 hidden sm:table-cell">
+                            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                                <div class="${barColor} h-2 rounded-full transition-all" style="width:${pct}%"></div>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+            };
+
+            buildRows('VESTE', 'table-stock-vestes');
+            buildRows('SURPANTALON', 'table-stock-surp');
+
+            document.getElementById('kpi-vestes-reel').textContent = vReel;
+            document.getElementById('kpi-vestes-cible').textContent = vCible;
+            const vEcart = vReel - vCible;
+            const vEcartEl = document.getElementById('kpi-vestes-ecart');
+            vEcartEl.textContent = vEcart < 0 ? `Manque ${Math.abs(vEcart)} veste(s)` : (vEcart > 0 ? `Surplus +${vEcart} veste(s)` : 'Stock tampon atteint (0 écart)');
+            vEcartEl.className = `mt-1.5 text-xs font-bold ${vEcart < 0 ? 'text-[#c1121f]' : 'text-emerald-700'}`;
+
+            document.getElementById('kpi-surp-reel').textContent = sReel;
+            document.getElementById('kpi-surp-cible').textContent = sCible;
+            const sEcart = sReel - sCible;
+            const sEcartEl = document.getElementById('kpi-surp-ecart');
+            sEcartEl.textContent = sEcart < 0 ? `Manque ${Math.abs(sEcart)} surpantalon(s)` : (sEcart > 0 ? `Surplus +${sEcart} surpantalon(s)` : 'Stock tampon atteint (0 écart)');
+            sEcartEl.className = `mt-1.5 text-xs font-bold ${sEcart < 0 ? 'text-[#c1121f]' : 'text-emerald-700'}`;
+
+            // Calcul des tenues actuellement en attente au SDIS 31
+            let attVestes = 0, attSurp = 0;
+            (appState.batches || []).forEach(b => {
+                if (!b.returned) {
+                    attVestes += (b.vestesCount || 0);
+                    attSurp += (b.surpCount || 0);
+                }
+            });
+            const attTotal = attVestes + attSurp;
+            document.getElementById('kpi-attente-total').textContent = attTotal;
+            document.getElementById('kpi-attente-detail').textContent = `${attVestes} veste(s) • ${attSurp} surpantalon(s)`;
+            document.getElementById('badge-attente-sdis').textContent = attTotal;
+
+            // Codes répertoriés
+            const codes = appState.inventaireCodes || [];
+            document.getElementById('count-inventaire-codes').textContent = codes.length;
+            const tbodyCodes = document.getElementById('tracked-barcodes-body');
+            if (tbodyCodes) {
+                tbodyCodes.innerHTML = codes.length === 0
+                    ? `<tr><td colspan="4" class="py-4 px-4 text-center text-slate-400">Aucun code-barres répertorié pour le moment.</td></tr>`
+                    : codes.map(c => `
+                        <tr>
+                            <td class="py-2 px-4 font-mono font-bold text-slate-900">${c.barcode}</td>
+                            <td class="py-2 px-4">${c.type === 'VESTE' ? 'Veste textile' : 'Surpantalon'}</td>
+                            <td class="py-2 px-4 font-bold">${c.size}</td>
+                            <td class="py-2 px-4 text-slate-500">${c.date || '-'}</td>
+                        </tr>`).join('');
+            }
+        }
+
+        window.toggleStockBarcodesPanel = function() {
+            const panel = document.getElementById('panel-stock-codes');
+            const chev = document.getElementById('chevron-stock-codes');
+            const isHidden = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden');
+            chev.textContent = isHidden ? 'Masquer ▲' : 'Afficher ▼';
+        };
+
+        // ==================== SCANNER CAMÉRA CONTINU (ANTI-REBOND 1.8s) ====================
+        window.toggleScanner = function(mode) {
+            if (activeScannerMode === mode) {
+                stopScanner();
+                return;
+            }
+            stopScanner();
+            activeScannerMode = mode;
+            const container = document.getElementById(`scanner-container-${mode}`);
+            if (container) container.classList.remove('hidden');
+
+            try {
+                html5QrScanner = new Html5Qrcode(`reader-${mode}`);
+                html5QrScanner.start(
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: { width: 250, height: 120 } },
+                    (decodedText) => {
+                        const now = Date.now();
+                        const clean = String(decodedText || '').trim().toUpperCase();
+                        if (clean === lastScannedBarcode && (now - lastScannedTimestamp) < 1800) {
+                            return;
+                        }
+                        lastScannedBarcode = clean;
+                        lastScannedTimestamp = now;
+
+                        if (mode === 'envoi') addEnvoiItem(clean);
+                        else if (mode === 'retour') addRetourItem(clean);
+                        else if (mode === 'inventaire') addInventoryCode(clean);
+                        else if (mode === 'portique') addPortiqueScanItem(clean);
+                    },
+                    () => {}
+                ).catch(() => {
+                    showToast("Impossible d'ouvrir la caméra (vérifiez les autorisations).", "error");
+                    stopScanner();
+                });
+            } catch (e) {
+                showToast("Lecteur caméra non disponible sur ce navigateur.", "error");
+            }
+        };
+
+        window.stopScanner = function() {
+            if (html5QrScanner) {
+                try {
+                    html5QrScanner.stop().then(() => html5QrScanner.clear()).catch(() => {});
+                } catch (e) {}
+                html5QrScanner = null;
+            }
+            ['envoi', 'retour', 'inventaire', 'portique'].forEach(m => {
+                const el = document.getElementById(`scanner-container-${m}`);
+                if (el) el.classList.add('hidden');
+            });
+            activeScannerMode = null;
+        };
+
+        function playBeep(freq = 880) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.frequency.value = freq;
+                gain.gain.value = 0.08;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.12);
+            } catch (e) {}
+        }
+
+        // ==================== ONGLET 2 : DÉPART LAVAGE SDIS 31 ====================
+        window.handleAddEnvoiForm = function(e) {
+            e.preventDefault();
+            const inp = document.getElementById('envoi-barcode-input');
+            if (!inp.value.trim()) return;
+            addEnvoiItem(inp.value);
+            inp.value = '';
+            inp.focus();
+        };
+
+        window.addEnvoiItem = function(rawCode) {
+            const parsed = parseBarcodeSDIS(rawCode);
+            if (!parsed.barcode) return;
+            if (appState.envoiDraft.some(i => i.barcode === parsed.barcode)) {
+                playBeep(260);
+                showToast(`Déjà dans la liste : ${parsed.barcode}`, 'error');
+                return;
+            }
+            playBeep(880);
+            const action = document.getElementById('envoi-action-default')?.value || 'LAVER';
+            appState.envoiDraft.push({
+                id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                barcode: parsed.barcode,
+                type: parsed.type,
+                size: parsed.size,
+                action,
+                autresText: ''
+            });
+            saveState();
+            renderEnvoiDraft();
+            showToast(`Ajouté : ${parsed.barcode} (${parsed.size})`, 'success');
+        };
+
+        window.updateEnvoiItemField = function(id, field, val) {
+            const item = appState.envoiDraft.find(i => i.id === id);
+            if (item) {
+                item[field] = val;
+                saveState();
+                renderEnvoiDraft();
+            }
+        };
+
+        window.removeEnvoiItem = function(id) {
+            appState.envoiDraft = appState.envoiDraft.filter(i => i.id !== id);
+            saveState();
+            renderEnvoiDraft();
+        };
+
+        function renderEnvoiDraft() {
+            const tbody = document.getElementById('envoi-draft-body');
+            if (!tbody) return;
+            let vCount = 0, sCount = 0;
+
+            if (appState.envoiDraft.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-xs text-slate-400">Aucune tenue scannée pour le moment. Scannez ou cliquez sur un test rapide ci-dessus.</td></tr>`;
+            } else {
+                tbody.innerHTML = appState.envoiDraft.map(item => {
+                    if (item.type === 'VESTE') vCount++; else sCount++;
+                    return `
+                    <tr>
+                        <td class="py-2 px-3">
+                            <select onchange="updateEnvoiItemField('${item.id}', 'type', this.value)" class="text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
+                                <option value="VESTE" ${item.type === 'VESTE' ? 'selected' : ''}>Veste</option>
+                                <option value="SURPANTALON" ${item.type === 'SURPANTALON' ? 'selected' : ''}>Surpantalon</option>
+                            </select>
+                        </td>
+                        <td class="py-2 px-3">
+                            <input type="text" value="${item.size}" onchange="updateEnvoiItemField('${item.id}', 'size', this.value.toUpperCase())" class="w-20 text-xs font-extrabold uppercase bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
+                        </td>
+                        <td class="py-2 px-3 font-mono font-bold text-xs text-slate-900">${item.barcode}</td>
+                        <td class="py-2 px-3">
+                            <select onchange="updateEnvoiItemField('${item.id}', 'action', this.value)" class="text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
+                                <option value="LAVER" ${item.action === 'LAVER' ? 'selected' : ''}>À laver</option>
+                                <option value="REPARER" ${item.action === 'REPARER' ? 'selected' : ''}>À réparer</option>
+                                <option value="AUTRES" ${item.action === 'AUTRES' ? 'selected' : ''}>Autres</option>
+                            </select>
+                        </td>
+                        <td class="py-2 px-3">
+                            <input type="text" value="${item.autresText || ''}" placeholder="Préciser..." onchange="updateEnvoiItemField('${item.id}', 'autresText', this.value)" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
+                        </td>
+                        <td class="py-2 px-3 text-right">
+                            <button type="button" onclick="removeEnvoiItem('${item.id}')" class="text-[#c1121f] hover:text-red-900 font-extrabold px-2 py-1">✕</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            document.getElementById('envoi-count-vestes').textContent = vCount;
+            document.getElementById('envoi-count-surp').textContent = sCount;
+            document.getElementById('envoi-count-total').textContent = vCount + sCount;
+        }
+
+        function renderEnvoiRecipientsChecklist() {
+            const box = document.getElementById('envoi-recipients-checklist');
+            if (!box) return;
+            box.innerHTML = (appState.emailRecipients || []).map(r => `
+                <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border ${r.checked ? 'border-[#0077b6] text-[#1e3a5f]' : 'border-slate-300 text-slate-500'} text-xs font-bold cursor-pointer shadow-2xs">
+                    <input type="checkbox" ${r.checked ? 'checked' : ''} onchange="toggleRecipientChecked('${r.id}', this.checked)" class="rounded text-[#0077b6]">
+                    <span>${r.label}</span>
+                    <span class="text-[10px] font-normal text-slate-400">(${r.email})</span>
+                </label>
+            `).join('');
+        }
+
+        window.toggleRecipientChecked = function(id, checked) {
+            const rec = (appState.emailRecipients || []).find(r => r.id === id);
+            if (rec) {
+                rec.checked = checked;
+                saveState();
+                renderEnvoiRecipientsChecklist();
+            }
+        };
+
+        function createBatchFromDraft() {
+            if (!appState.envoiDraft || appState.envoiDraft.length === 0) {
+                showToast("Ajoutez au moins une tenue avant de valider.", "error");
+                return null;
+            }
+            const vestesCount = appState.envoiDraft.filter(i => i.type === 'VESTE').length;
+            const surpCount = appState.envoiDraft.filter(i => i.type === 'SURPANTALON').length;
+            const batch = {
+                id: 'bon_' + Date.now(),
+                csName: document.getElementById('envoi-cs')?.value || appState.csName || 'RIEUMES',
+                responsable: document.getElementById('envoi-responsable')?.value || appState.responsable || 'Sergent-Chef Hervé LAFOURCADE',
+                dateEnvoi: document.getElementById('envoi-date')?.value || new Date().toISOString().split('T')[0],
+                sacs: parseInt(document.getElementById('envoi-sacs')?.value || '1', 10) || 1,
+                items: JSON.parse(JSON.stringify(appState.envoiDraft)),
+                vestesCount,
+                surpCount,
+                returned: false,
+                dateRetour: ''
+            };
+
+            // Retirer les codes envoyés de la liste des codes présents en rayon (sans toucher au compteur portique libre-service)
+            const sentSet = new Set(batch.items.map(i => i.barcode));
+            appState.inventaireCodes = (appState.inventaireCodes || []).filter(c => !sentSet.has(c.barcode));
+
+            appState.batches.unshift(batch);
+            appState.envoiDraft = [];
+            saveState();
+            renderEnvoiDraft();
+            renderStockDashboard();
+            renderHistories();
+            return batch;
+        }
+
+        window.validateBatchOnly = function() {
+            const batch = createBatchFromDraft();
+            if (!batch) return;
+            buildSDIS31PDF(batch, 'download');
+            showToast("Bon validé & PDF SDIS 31 téléchargé !", "success");
+            setTimeout(() => openPortiqueQuickCountModal(), 400);
+        };
+
+        window.validateAndSendOutlook = function() {
+            const batch = createBatchFromDraft();
+            if (!batch) return;
+            buildSDIS31PDF(batch, 'download');
+            launchOutlookForBatch(batch);
+            showToast("Bon validé, PDF téléchargé & Outlook ouvert !", "success");
+            setTimeout(() => openPortiqueQuickCountModal(), 500);
+        };
+
+        window.previewDraftPDF = function() {
+            const sampleItems = appState.envoiDraft.length > 0 ? appState.envoiDraft : [
+                { type: 'VESTE', size: '88 M', barcode: 'VES88M0432', action: 'LAVER', autresText: '' },
+                { type: 'VESTE', size: '96 M', barcode: 'VES96M0347', action: 'LAVER', autresText: '' },
+                { type: 'VESTE', size: '96 L', barcode: 'VES96L0286', action: 'LAVER', autresText: '' },
+                { type: 'VESTE', size: '104 XL', barcode: 'VE104XL124', action: 'LAVER', autresText: '' },
+                { type: 'SURPANTALON', size: '1 L', barcode: 'SURP1L0480', action: 'LAVER', autresText: '' },
+                { type: 'SURPANTALON', size: '1 L', barcode: 'SURP1L0690', action: 'LAVER', autresText: '' },
+                { type: 'SURPANTALON', size: '1 L', barcode: 'SURP1L0833', action: 'LAVER', autresText: '' }
+            ];
+            const previewBatch = {
+                csName: document.getElementById('envoi-cs')?.value || appState.csName || 'RIEUMES',
+                responsable: document.getElementById('envoi-responsable')?.value || appState.responsable || 'HERVÉ LAFOURCADE',
+                dateEnvoi: document.getElementById('envoi-date')?.value || new Date().toISOString().split('T')[0],
+                sacs: parseInt(document.getElementById('envoi-sacs')?.value || '1', 10) || 1,
+                items: sampleItems,
+                vestesCount: sampleItems.filter(i => i.type === 'VESTE').length,
+                surpCount: sampleItems.filter(i => i.type === 'SURPANTALON').length
+            };
+            buildSDIS31PDF(previewBatch, 'preview');
+        };
+
+        function launchOutlookForBatch(batch) {
+            const toList = (appState.emailRecipients || []).filter(r => r.checked).map(r => r.email).join(';');
+            const dateFr = formatDateFR(batch.dateEnvoi);
+            const subject = encodeURIComponent(`[CIS ${batch.csName}] Fiche de Suivi Enlèvement Tenues de Feu - ${dateFr} (${batch.vestesCount}V / ${batch.surpCount}S)`);
+            const detailLines = batch.items.map(i => `- ${i.type} | Taille ${i.size} | ${i.barcode} (${i.action})`).join('\n');
+            const bodyText = `${appState.emailBody || ''}\n\nDétail de l'envoi du ${dateFr} (${batch.sacs} sac(s)) :\n${detailLines}\n\n(Pensez à joindre le fichier PDF téléchargé à cet e-mail)`;
+            window.location.href = `mailto:${toList}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+        }
+
+        function formatDateFR(iso) {
+            if (!iso) return '';
+            const parts = iso.split('-');
+            return parts.length === 3 ? `${parts[2]} / ${parts[1]} / ${parts[0]}` : iso;
+        }
+
+        // ==================== GÉNÉRATEUR PDF OFFICIEL SDIS 31 (MODÈLE PHOTO PAYSAGE) ====================
+        function buildSDIS31PDF(batch, mode = 'download') {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast("Bibliothèque PDF en cours de chargement, réessayez.", "error");
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            // Logos en haut à gauche (CIS Rieumes) et en haut à droite (SDIS 31) avec cartouche de secours
+            const imgCs = document.getElementById('header-logo-cs');
+            const imgSdis = document.getElementById('header-logo-sdis');
+
+            const drawImageSafe = (imgEl, x, y, w, h, fallbackLabel, colorRgb) => {
+                try {
+                    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+                        const c = document.createElement('canvas');
+                        c.width = imgEl.naturalWidth;
+                        c.height = imgEl.naturalHeight;
+                        c.getContext('2d').drawImage(imgEl, 0, 0);
+                        const dataUrl = c.toDataURL('image/png');
+                        doc.addImage(dataUrl, 'PNG', x, y, w, h);
+                        return;
+                    }
+                } catch (e) {}
+                doc.setDrawColor(...colorRgb);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(x, y, w, h, 2, 2);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.5);
+                doc.setTextColor(...colorRgb);
+                doc.text(fallbackLabel, x + w / 2, y + h / 2 + 1, { align: 'center' });
+            };
+
+            drawImageSafe(imgCs, 24, 12, 22, 22, 'CIS\nRIEUMES', [193, 18, 31]);
+            drawImageSafe(imgSdis, 232, 12, 26, 20, 'SDIS 31', [0, 119, 182]);
+
+            // Titre principal centré exactement comme sur la photo
+            doc.setTextColor(30, 41, 59);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(18);
+            doc.text('FICHE DE SUIVI Enlèvement/Livraison', 148.5, 29, { align: 'center' });
+
+            // Ligne CS & Responsable d'envoi
+            doc.setFontSize(11);
+            doc.setTextColor(15, 23, 42);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Nom du CS :', 24, 46);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(30, 64, 175);
+            doc.text(String(batch.csName || 'RIEUMES').toUpperCase(), 49, 46);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(15, 23, 42);
+            doc.text("Nom du responsable d’envoi :", 138, 46);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(30, 64, 175);
+            doc.text(String(batch.responsable || 'HERVÉ LAFOURCADE').toUpperCase(), 195, 46);
+
+            // Bloc Gauche : Date d'enlèvement (Jaune) & DATE Retour (Vert)
+            doc.setDrawColor(71, 85, 105);
+            doc.setLineWidth(0.35);
+
+            // Case Jaune Date d'enlèvement
+            doc.setFillColor(255, 192, 0);
+            doc.rect(24, 53, 58, 12, 'FD');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text("Date d’enlèvement :", 26, 57.5);
+            doc.setFontSize(10.5);
+            doc.setTextColor(30, 64, 175);
+            doc.text(formatDateFR(batch.dateEnvoi), 26, 63);
+
+            // Case Verte DATE Retour
+            doc.setFillColor(146, 180, 114);
+            doc.rect(24, 65, 58, 12, 'FD');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text('DATE Retour :', 26, 70);
+            if (batch.dateRetour) {
+                doc.setTextColor(30, 64, 175);
+                doc.text(formatDateFR(batch.dateRetour), 26, 75);
+            }
+
+            // Bloc Droite : Tableau récapitulatif Articles | Quantités totales enlevées | Nombre de sacs
+            const rx = 122, ry = 53;
+            const rw1 = 50, rw2 = 58, rw3 = 36;
+            const rh = 8;
+
+            // En-tête récapitulatif
+            doc.setFillColor(155, 194, 230); // Bleu clair
+            doc.rect(rx, ry, rw1, rh, 'FD');
+            doc.setFillColor(244, 176, 132); // Saumon clair
+            doc.rect(rx + rw1, ry, rw2, rh, 'FD');
+            doc.setFillColor(146, 180, 114); // Vert olive clair
+            doc.rect(rx + rw1 + rw2, ry, rw3, rh, 'FD');
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text('Articles', rx + rw1 / 2, ry + 5.3, { align: 'center' });
+            doc.text('Quantités totales enlevées', rx + rw1 + rw2 / 2, ry + 5.3, { align: 'center' });
+            doc.text('Nombre de sacs', rx + rw1 + rw2 + rw3 / 2, ry + 5.3, { align: 'center' });
+
+            // Ligne Vestes
+            doc.setFillColor(255, 192, 0); // Jaune
+            doc.rect(rx, ry + rh, rw1, rh, 'FD');
+            doc.setFillColor(255, 255, 255);
+            doc.rect(rx + rw1, ry + rh, rw2, rh, 'FD');
+
+            doc.setTextColor(15, 23, 42);
+            doc.text('Vestes', rx + rw1 / 2, ry + rh + 5.3, { align: 'center' });
+            doc.setFontSize(11);
+            doc.setTextColor(30, 64, 175);
+            doc.text(String(batch.vestesCount || 0), rx + rw1 + rw2 / 2, ry + rh + 5.5, { align: 'center' });
+
+            // Ligne Surpantalons
+            doc.setFillColor(112, 173, 71); // Vert
+            doc.rect(rx, ry + rh * 2, rw1, rh, 'FD');
+            doc.setFillColor(255, 255, 255);
+            doc.rect(rx + rw1, ry + rh * 2, rw2, rh, 'FD');
+
+            doc.setFontSize(9.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text('Surpantalons', rx + rw1 / 2, ry + rh * 2 + 5.3, { align: 'center' });
+            doc.setFontSize(11);
+            doc.setTextColor(30, 64, 175);
+            doc.text(String(batch.surpCount || 0), rx + rw1 + rw2 / 2, ry + rh * 2 + 5.5, { align: 'center' });
+
+            // Cellule fusionnée Nombre de sacs (hauteur 2 lignes)
+            doc.setFillColor(255, 255, 255);
+            doc.rect(rx + rw1 + rw2, ry + rh, rw3, rh * 2, 'FD');
+            doc.setFontSize(13);
+            doc.setTextColor(30, 64, 175);
+            doc.text(String(batch.sacs || 1), rx + rw1 + rw2 + rw3 / 2, ry + rh + 9.5, { align: 'center' });
+
+            // ==================== GRAND TABLEAU PRINCIPAL À 7 COLONNES ====================
+            const tx = 24, ty = 88;
+            const cols = [
+                { label: 'VESTE', w: 32, bg: [255, 192, 0] },
+                { label: 'SURPANTALON', w: 34, bg: [112, 173, 71] },
+                { label: 'TAILLE', w: 32, bg: [142, 169, 219] },
+                { label: 'CODE BARRE', w: 42, bg: [244, 176, 132] },
+                { label: 'À LAVER', w: 32, bg: [217, 217, 217] },
+                { label: 'À RÉPARER', w: 32, bg: [191, 191, 191] },
+                { label: 'AUTRES préciser :', w: 38, bg: [166, 166, 166] }
+            ];
+            const headerH = 8.5;
+            const rowH = 8.5;
+            const totalRows = Math.max(9, (batch.items || []).length);
+
+            let curX = tx;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            doc.setTextColor(15, 23, 42);
+            cols.forEach(c => {
+                doc.setFillColor(...c.bg);
+                doc.rect(curX, ty, c.w, headerH, 'FD');
+                doc.text(c.label, curX + c.w / 2, ty + 5.5, { align: 'center' });
+                curX += c.w;
+            });
+
+            for (let r = 0; r < totalRows; r++) {
+                const rowY = ty + headerH + r * rowH;
+                const item = (batch.items || [])[r];
+                let cellX = tx;
+                cols.forEach(c => {
+                    doc.setFillColor(255, 255, 255);
+                    doc.rect(cellX, rowY, c.w, rowH, 'FD');
+                    cellX += c.w;
+                });
+
+                if (item) {
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(11);
+                    doc.setTextColor(30, 64, 175);
+
+                    // Colonne VESTE ou SURPANTALON
+                    if (item.type === 'VESTE') {
+                        doc.text('X', tx + cols[0].w / 2, rowY + 5.8, { align: 'center' });
+                    } else {
+                        doc.text('X', tx + cols[0].w + cols[1].w / 2, rowY + 5.8, { align: 'center' });
+                    }
+
+                    // TAILLE
+                    doc.setFontSize(10);
+                    doc.text(String(item.size || ''), tx + cols[0].w + cols[1].w + cols[2].w / 2, rowY + 5.7, { align: 'center' });
+
+                    // CODE BARRE
+                    doc.setFontSize(9.5);
+                    doc.text(String(item.barcode || ''), tx + cols[0].w + cols[1].w + cols[2].w + cols[3].w / 2, rowY + 5.7, { align: 'center' });
+
+                    // À LAVER / À RÉPARER / AUTRES
+                    const xLaver = tx + cols[0].w + cols[1].w + cols[2].w + cols[3].w;
+                    doc.setFontSize(11);
+                    if (item.action === 'LAVER') {
+                        doc.text('X', xLaver + cols[4].w / 2, rowY + 5.8, { align: 'center' });
+                    } else if (item.action === 'REPARER') {
+                        doc.text('X', xLaver + cols[4].w + cols[5].w / 2, rowY + 5.8, { align: 'center' });
+                    } else if (item.action === 'AUTRES') {
+                        doc.text('X', xLaver + cols[4].w + cols[5].w + cols[6].w / 2, rowY + 5.8, { align: 'center' });
+                    }
+                    if (item.autresText) {
+                        doc.setFontSize(7.5);
+                        doc.text(String(item.autresText).slice(0, 22), xLaver + cols[4].w + cols[5].w + cols[6].w / 2, rowY + 5.7, { align: 'center' });
+                    }
+                }
+            }
+
+            // Mention TOURNEZ SVP -> en bas à droite comme sur la photo
+            const bottomY = ty + headerH + totalRows * rowH + 10;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.setTextColor(30, 64, 175);
+            doc.text('TOURNEZ SVP  ->', 266, Math.min(198, bottomY), { align: 'right' });
+
+            if (mode === 'preview') {
+                const blobUrl = doc.output('bloburl');
+                window.open(blobUrl, '_blank');
+            } else {
+                doc.save(`Fiche_Suivi_SDIS31_${batch.csName}_${batch.dateEnvoi}.pdf`);
+            }
+        }
+
+        // ==================== ONGLET 3 : RETOUR LIVRAISON SDIS 31 ====================
+        window.handleAddRetourForm = function(e) {
+            e.preventDefault();
+            const inp = document.getElementById('retour-barcode-input');
+            if (!inp.value.trim()) return;
+            addRetourItem(inp.value);
+            inp.value = '';
+            inp.focus();
+        };
+
+        window.addRetourItem = function(rawCode) {
+            const parsed = parseBarcodeSDIS(rawCode);
+            if (!parsed.barcode) return;
+            if (appState.retourDraft.some(i => i.barcode === parsed.barcode)) {
+                playBeep(260);
+                showToast(`Déjà dans le retour : ${parsed.barcode}`, 'error');
+                return;
+            }
+            playBeep(880);
+            appState.retourDraft.push({
+                id: 'ret_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                barcode: parsed.barcode,
+                type: parsed.type,
+                size: parsed.size
+            });
+            saveState();
+            renderRetourDraft();
+            showToast(`Retour ajouté : ${parsed.barcode} (${parsed.size})`, 'success');
+        };
+
+        window.populateRetourManualSizes = function() {
+            const type = document.getElementById('retour-manual-type')?.value || 'VESTE';
+            const sel = document.getElementById('retour-manual-size');
+            if (!sel) return;
+            sel.innerHTML = (appState.sizes[type] || []).map(sz => `<option value="${sz}">${sz}</option>`).join('');
+        };
+
+        window.addManualRetourItem = function() {
+            const type = document.getElementById('retour-manual-type')?.value || 'VESTE';
+            const size = document.getElementById('retour-manual-size')?.value || '96 M';
+            const fakeCode = `${type === 'VESTE' ? 'VES' : 'SURP'}${size.replace(/\s+/g, '')}_MAN_${Math.floor(100 + Math.random() * 900)}`;
+            appState.retourDraft.push({
+                id: 'ret_' + Date.now(),
+                barcode: fakeCode,
+                type,
+                size
+            });
+            saveState();
+            renderRetourDraft();
+        };
+
+        window.updateRetourDraftSize = function(id, newSize) {
+            const item = appState.retourDraft.find(i => i.id === id);
+            if (item) {
+                item.size = newSize.trim().toUpperCase();
+                saveState();
+            }
+        };
+
+        window.removeRetourDraftItem = function(id) {
+            appState.retourDraft = appState.retourDraft.filter(i => i.id !== id);
+            saveState();
+            renderRetourDraft();
+        };
+
+        function renderRetourDraft() {
+            const tbody = document.getElementById('retour-draft-body');
+            if (!tbody) return;
+            if (appState.retourDraft.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-xs text-slate-400">Aucune tenue revenue scannée pour le moment.</td></tr>`;
+            } else {
+                tbody.innerHTML = appState.retourDraft.map(item => `
+                    <tr>
+                        <td class="py-2 px-3 font-bold text-xs">${item.type === 'VESTE' ? 'Veste textile' : 'Surpantalon'}</td>
+                        <td class="py-2 px-3">
+                            <input type="text" value="${item.size}" onchange="updateRetourDraftSize('${item.id}', this.value)" class="w-24 text-xs font-extrabold uppercase bg-slate-50 border border-slate-300 rounded-lg px-2 py-1">
+                        </td>
+                        <td class="py-2 px-3 font-mono font-bold text-xs">${item.barcode}</td>
+                        <td class="py-2 px-3 text-right">
+                            <button type="button" onclick="removeRetourDraftItem('${item.id}')" class="text-[#c1121f] font-extrabold px-2">✕</button>
+                        </td>
+                    </tr>`).join('');
+            }
+            document.getElementById('retour-count-total').textContent = appState.retourDraft.length;
+        }
+
+        window.validateRetourBatch = function() {
+            if (!appState.retourDraft || appState.retourDraft.length === 0) {
+                showToast("Ajoutez au moins une tenue reçue avant de valider.", "error");
+                return;
+            }
+            const dateRet = document.getElementById('retour-date')?.value || new Date().toISOString().split('T')[0];
+            const items = JSON.parse(JSON.stringify(appState.retourDraft));
+
+            // 1. Ajouter chaque pièce reçue au Stock Réel et à la liste des codes-barres du CS
+            items.forEach(item => {
+                ensureSizeExists(item.type, item.size);
+                appState.stockReel[item.type][item.size] = (appState.stockReel[item.type][item.size] || 0) + 1;
+                if (!appState.inventaireCodes.some(c => c.barcode === item.barcode)) {
+                    appState.inventaireCodes.unshift({
+                        barcode: item.barcode,
+                        type: item.type,
+                        size: item.size,
+                        date: dateRet
+                    });
+                }
+            });
+
+            // 2. Solder automatiquement les bons en attente à hauteur des pièces reçues
+            let remV = items.filter(i => i.type === 'VESTE').length;
+            let remS = items.filter(i => i.type === 'SURPANTALON').length;
+            for (let i = appState.batches.length - 1; i >= 0; i--) {
+                const b = appState.batches[i];
+                if (!b.returned && (remV > 0 || remS > 0)) {
+                    if (remV >= (b.vestesCount || 0) && remS >= (b.surpCount || 0)) {
+                        remV -= (b.vestesCount || 0);
+                        remS -= (b.surpCount || 0);
+                        b.returned = true;
+                        b.dateRetour = dateRet;
+                    }
+                }
+            }
+
+            appState.returns.unshift({
+                id: 'retour_' + Date.now(),
+                dateRetour: dateRet,
+                count: items.length,
+                vestesCount: items.filter(i => i.type === 'VESTE').length,
+                surpCount: items.filter(i => i.type === 'SURPANTALON').length,
+                items
+            });
+
+            appState.retourDraft = [];
+            saveState();
+            renderRetourDraft();
+            renderStockDashboard();
+            renderHistories();
+            showToast(`${items.length} tenue(s) réintégrée(s) au Stock Réel CS !`, "success");
+        };
+
+        window.markBatchReturned = function(batchId) {
+            const b = appState.batches.find(x => x.id === batchId);
+            if (!b || b.returned) return;
+            const dateRet = document.getElementById('retour-date')?.value || new Date().toISOString().split('T')[0];
+
+            (b.items || []).forEach(item => {
+                ensureSizeExists(item.type, item.size);
+                appState.stockReel[item.type][item.size] = (appState.stockReel[item.type][item.size] || 0) + 1;
+                if (!appState.inventaireCodes.some(c => c.barcode === item.barcode)) {
+                    appState.inventaireCodes.unshift({
+                        barcode: item.barcode,
+                        type: item.type,
+                        size: item.size,
+                        date: dateRet
+                    });
+                }
+            });
+
+            b.returned = true;
+            b.dateRetour = dateRet;
+            appState.returns.unshift({
+                id: 'retour_' + Date.now(),
+                dateRetour: dateRet,
+                count: (b.items || []).length,
+                vestesCount: b.vestesCount || 0,
+                surpCount: b.surpCount || 0,
+                items: b.items || []
+            });
+
+            saveState();
+            renderStockDashboard();
+            renderHistories();
+            showToast("Bon soldé et tenues remises en Stock Réel !", "success");
+        };
+
+        window.reprintBatchPDF = function(batchId) {
+            const b = appState.batches.find(x => x.id === batchId);
+            if (b) buildSDIS31PDF(b, 'download');
+        };
+
+        window.relaunchBatchOutlook = function(batchId) {
+            const b = appState.batches.find(x => x.id === batchId);
+            if (b) launchOutlookForBatch(b);
+        };
+
+        window.deleteBatch = function(batchId) {
+            const b = appState.batches.find(x => x.id === batchId);
+            if (!b) return;
+            openConfirmModal(
+                "Supprimer ce bon d'envoi ?",
+                `Voulez-vous vraiment supprimer le bon d'envoi du ${formatDateFR(b.dateEnvoi)} (${b.vestesCount} veste(s), ${b.surpCount} surpantalon(s)) ?`,
+                "Oui, supprimer le bon",
+                () => {
+                    appState.batches = appState.batches.filter(x => x.id !== batchId);
+                    saveState();
+                    renderStockDashboard();
+                    renderHistories();
+                    showToast("Bon d'envoi supprimé.", "info");
+                }
+            );
+        };
+
+        window.deleteReturnEntry = function(returnId) {
+            const r = appState.returns.find(x => x.id === returnId);
+            if (!r) return;
+            openConfirmModal(
+                "Supprimer cette ligne de retour ?",
+                `Voulez-vous vraiment supprimer le retour du ${formatDateFR(r.dateRetour)} (${r.count} pièce(s)) de l'historique ?`,
+                "Oui, supprimer",
+                () => {
+                    appState.returns = appState.returns.filter(x => x.id !== returnId);
+                    saveState();
+                    renderHistories();
+                    showToast("Entrée de retour supprimée.", "info");
+                }
+            );
+        };
+
+        function renderHistories() {
+            const bList = document.getElementById('batches-history-list');
+            if (bList) {
+                if (!appState.batches || appState.batches.length === 0) {
+                    bList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aucun bon d'envoi enregistré.</p>`;
+                } else {
+                    bList.innerHTML = appState.batches.map(b => `
+                        <div class="p-3 rounded-xl border ${b.returned ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/70 border-amber-300'} space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-extrabold text-slate-900">Envoi du ${formatDateFR(b.dateEnvoi)}</span>
+                                    <span class="block text-[11px] font-semibold text-slate-600">${b.vestesCount} veste(s) • ${b.surpCount} surp. (${b.sacs} sac)</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${b.returned ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">
+                                        ${b.returned ? 'Soldé' : 'En lavage'}
+                                    </span>
+                                    <button type="button" onclick="deleteBatch('${b.id}')" title="Supprimer ce bon" class="w-6 h-6 rounded-lg bg-red-100 hover:bg-red-200 text-[#c1121f] font-extrabold text-xs flex items-center justify-center">✕</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${!b.returned ? `<button type="button" onclick="markBatchReturned('${b.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold">✓ Solder</button>` : ''}
+                                <button type="button" onclick="reprintBatchPDF('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold">PDF</button>
+                                <button type="button" onclick="relaunchBatchOutlook('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[#0077b6] text-[11px] font-bold">Mail</button>
+                            </div>
+                        </div>`).join('');
+                }
+            }
+
+            const rList = document.getElementById('returns-history-list');
+            if (rList) {
+                if (!appState.returns || appState.returns.length === 0) {
+                    rList.innerHTML = `<p class="text-slate-400 text-center py-3">Aucun retour enregistré.</p>`;
+                } else {
+                    rList.innerHTML = appState.returns.map(r => `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                            <div>
+                                <span class="font-bold text-emerald-950">Retour du ${formatDateFR(r.dateRetour)}</span>
+                                <span class="block text-[11px] text-emerald-800">+${r.count} pièce(s) (${r.vestesCount}V / ${r.surpCount}S)</span>
+                            </div>
+                            <button type="button" onclick="deleteReturnEntry('${r.id}')" title="Supprimer" class="w-6 h-6 rounded-lg bg-red-100 hover:bg-red-200 text-[#c1121f] font-extrabold text-xs flex items-center justify-center">✕</button>
+                        </div>`).join('');
+                }
+            }
+        }
+
+        // ==================== ONGLET 4 : PARAMÈTRES, VERROUS & INVENTAIRE ====================
+        window.toggleSecureEmailsZone = function() {
+            isEmailsZoneUnlocked = !isEmailsZoneUnlocked;
+            document.getElementById('secure-emails-zone').classList.toggle('hidden', !isEmailsZoneUnlocked);
+            document.getElementById('secure-emails-btn-label').textContent = isEmailsZoneUnlocked ? 'Verrouiller ▲' : 'Déverrouiller ▼';
+        };
+
+        window.toggleSecureTamponZone = function() {
+            isTamponZoneUnlocked = !isTamponZoneUnlocked;
+            document.getElementById('secure-tampon-zone').classList.toggle('hidden', !isTamponZoneUnlocked);
+            document.getElementById('secure-tampon-btn-label').textContent = isTamponZoneUnlocked ? 'Verrouiller ▲' : 'Déverrouiller ▼';
+        };
+
+        window.toggleSecureInventoryZone = function() {
+            isSecureZoneUnlocked = !isSecureZoneUnlocked;
+            document.getElementById('secure-inventory-zone').classList.toggle('hidden', !isSecureZoneUnlocked);
+            document.getElementById('secure-zone-btn-label').textContent = isSecureZoneUnlocked ? 'Verrouiller ▲' : 'Déverrouiller ▼';
+        };
+
+        window.saveIdentitySettings = function(e) {
+            e.preventDefault();
+            appState.csName = document.getElementById('param-cs-name').value.trim().toUpperCase() || 'RIEUMES';
+            appState.responsable = document.getElementById('param-resp-name').value.trim() || 'Sergent-Chef Hervé LAFOURCADE';
+            saveState();
+            initAppUI();
+            showToast("Identité mise à jour !", "success");
+        };
+
+        window.addEmailRecipient = function(e) {
+            e.preventDefault();
+            const label = document.getElementById('new-mail-label').value.trim();
+            const email = document.getElementById('new-mail-address').value.trim();
+            const checked = document.getElementById('new-mail-checked').checked;
+            if (!label || !email) return;
+            appState.emailRecipients.push({
+                id: 'mail_' + Date.now(),
+                label,
+                email,
+                checked
+            });
+            document.getElementById('new-mail-label').value = '';
+            document.getElementById('new-mail-address').value = '';
+            saveState();
+            renderSettings();
+            renderEnvoiRecipientsChecklist();
+            showToast("Adresse ajoutée au carnet.", "success");
+        };
+
+        window.removeEmailRecipient = function(id) {
+            openConfirmModal(
+                "Supprimer cette adresse e-mail ?",
+                "Voulez-vous vraiment retirer ce destinataire du carnet Outlook ?",
+                "Oui, supprimer",
+                () => {
+                    appState.emailRecipients = (appState.emailRecipients || []).filter(r => r.id !== id);
+                    saveState();
+                    renderSettings();
+                    renderEnvoiRecipientsChecklist();
+                }
+            );
+        };
+
+        window.saveEmailBody = function(val) {
+            appState.emailBody = val;
+            saveState();
+            showToast("Message type sauvegardé.", "success");
+        };
+
+        window.addNewSizeParam = function(e) {
+            e.preventDefault();
+            const type = document.getElementById('param-add-size-type').value;
+            const size = document.getElementById('param-add-size-name').value.trim().toUpperCase();
+            const target = parseInt(document.getElementById('param-add-size-target').value || '0', 10) || 0;
+            if (!size) return;
+            ensureSizeExists(type, size);
+            appState.stockCible[type][size] = target;
+            document.getElementById('param-add-size-name').value = '';
+            saveState();
+            renderSettings();
+            renderStockDashboard();
+            populateRetourManualSizes();
+            showToast(`Taille ${size} ajoutée.`, "success");
+        };
+
+        window.updateTargetParam = function(type, size, val) {
+            appState.stockCible[type][size] = Math.max(0, parseInt(val || '0', 10) || 0);
+            saveState();
+            renderSettings();
+            renderStockDashboard();
+        };
+
+        window.handleAddInventoryForm = function(e) {
+            e.preventDefault();
+            const inp = document.getElementById('inventaire-barcode-input');
+            if (!inp.value.trim()) return;
+            addInventoryCode(inp.value);
+            inp.value = '';
+            inp.focus();
+        };
+
+        window.addInventoryCode = function(rawCode) {
+            const parsed = parseBarcodeSDIS(rawCode);
+            if (!parsed.barcode) return;
+            const alertBox = document.getElementById('inventaire-duplicate-alert');
+            const alertMsg = document.getElementById('inventaire-duplicate-msg');
+
+            if ((appState.inventaireCodes || []).some(c => c.barcode === parsed.barcode)) {
+                playBeep(260);
+                if (alertBox && alertMsg) {
+                    alertMsg.textContent = `${parsed.barcode} (${parsed.size}) est déjà en stock !`;
+                    alertBox.classList.remove('hidden');
+                }
+                return;
+            }
+            if (alertBox) alertBox.classList.add('hidden');
+            playBeep(880);
+
+            ensureSizeExists(parsed.type, parsed.size);
+            appState.stockReel[parsed.type][parsed.size] = (appState.stockReel[parsed.type][parsed.size] || 0) + 1;
+            appState.inventaireCodes.unshift({
+                barcode: parsed.barcode,
+                type: parsed.type,
+                size: parsed.size,
+                date: new Date().toISOString().split('T')[0]
+            });
+            saveState();
+            renderSettings();
+            renderStockDashboard();
+            showToast(`Inventaire +1 : ${parsed.barcode}`, "success");
+        };
+
+        window.confirmResetToZero = function() {
+            openConfirmModal(
+                "Remettre le Stock Réel à 0 ?",
+                "Cette action va remettre à 0 toutes les quantités réelles du portique et vider les codes-barres scannés (votre Stock Tampon Cible reste conservé).",
+                "Oui, remettre à 0",
+                () => {
+                    Object.keys(appState.stockReel.VESTE).forEach(k => appState.stockReel.VESTE[k] = 0);
+                    Object.keys(appState.stockReel.SURPANTALON).forEach(k => appState.stockReel.SURPANTALON[k] = 0);
+                    appState.inventaireCodes = [];
+                    saveState();
+                    renderSettings();
+                    renderStockDashboard();
+                    showToast("Stock Réel remis à 0.", "info");
+                }
+            );
+        };
+
+        window.resetAllForProduction = function() {
+            openConfirmModal(
+                "Effacer tous les tests (Départ réel vierge) ?",
+                "Voulez-vous vraiment effacer tous les bons d'envoi de test, les retours, les brouillons et remettre le Stock Réel à 0 ? (Le Stock Tampon Idéal et le carnet d'adresses Outlook sont conservés).",
+                "Oui, tout effacer",
+                () => {
+                    Object.keys(appState.stockReel.VESTE).forEach(k => appState.stockReel.VESTE[k] = 0);
+                    Object.keys(appState.stockReel.SURPANTALON).forEach(k => appState.stockReel.SURPANTALON[k] = 0);
+                    appState.inventaireCodes = [];
+                    appState.envoiDraft = [];
+                    appState.retourDraft = [];
+                    appState.batches = [];
+                    appState.returns = [];
+                    saveState();
+                    initAppUI();
+                    showToast("Application remise à vierge pour le démarrage réel !", "success");
+                }
+            );
+        };
+
+        window.exportDataJSON = function() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const dl = document.createElement('a');
+            dl.setAttribute('href', dataStr);
+            dl.setAttribute('download', `Sauvegarde_Habillement_CIS_${appState.csName}_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+        };
+
+        window.importDataJSON = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    window.appState = { ...window.getDefaultState(), ...parsed };
+                    saveState();
+                    initAppUI();
+                    showToast("Sauvegarde restaurée avec succès !", "success");
+                } catch (err) {
+                    showToast("Fichier JSON invalide.", "error");
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        function renderSettings() {
+            const csInp = document.getElementById('param-cs-name');
+            const respInp = document.getElementById('param-resp-name');
+            const bodyInp = document.getElementById('param-email-body');
+            if (csInp) csInp.value = appState.csName || 'RIEUMES';
+            if (respInp) respInp.value = appState.responsable || '';
+            if (bodyInp) bodyInp.value = appState.emailBody || '';
+
+            const mails = appState.emailRecipients || [];
+            const mailSummary = document.getElementById('emails-lock-summary');
+            if (mailSummary) mailSummary.textContent = `${mails.length} adresse(s)`;
+
+            const mailsList = document.getElementById('param-emails-list');
+            if (mailsList) {
+                mailsList.innerHTML = mails.map(m => `
+                    <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+                        <div>
+                            <span class="font-bold text-slate-900">${m.label}</span>
+                            <span class="block text-slate-500">${m.email}</span>
+                        </div>
+                        <button type="button" onclick="removeEmailRecipient('${m.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#c1121f] font-bold">Supprimer</button>
+                    </div>`).join('');
+            }
+
+            let sumV = 0, sumS = 0;
+            const renderTargetRows = (type, elId) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                el.innerHTML = (appState.sizes[type] || []).map(sz => {
+                    const val = (appState.stockCible[type] && appState.stockCible[type][sz]) || 0;
+                    if (type === 'VESTE') sumV += val; else sumS += val;
+                    return `
+                    <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        <span class="font-bold text-slate-800">${sz}</span>
+                        <input type="number" min="0" value="${val}" onchange="updateTargetParam('${type}', '${sz}', this.value)" class="w-16 text-center font-extrabold bg-white border border-slate-300 rounded-lg py-1">
+                    </div>`;
+                }).join('');
+            };
+            renderTargetRows('VESTE', 'param-targets-vestes');
+            renderTargetRows('SURPANTALON', 'param-targets-surp');
+
+            const sumVEl = document.getElementById('param-sum-vestes');
+            const sumSEl = document.getElementById('param-sum-surp');
+            const tampSum = document.getElementById('tampon-lock-summary');
+            if (sumVEl) sumVEl.textContent = sumV;
+            if (sumSEl) sumSEl.textContent = sumS;
+            if (tampSum) tampSum.textContent = `${sumV} vestes / ${sumS} surp.`;
+
+            const invCodes = appState.inventaireCodes || [];
+            const invCountEl = document.getElementById('inv-list-count');
+            const invPills = document.getElementById('inventaire-codes-pills');
+            if (invCountEl) invCountEl.textContent = invCodes.length;
+            if (invPills) {
+                invPills.innerHTML = invCodes.map(c => `
+                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px] font-bold text-slate-800">${c.barcode}</span>
+                `).join('');
+            }
+        }
+
+        // ==================== NOTIFICATIONS TOAST ====================
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                error: 'bg-[#c1121f] text-white border-red-400',
+                info: 'bg-[#1e3a5f] text-white border-sky-400'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-3 rounded-xl border shadow-lg text-xs font-bold fade-in ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        // Initialisation au chargement
+        window.addEventListener('DOMContentLoaded', () => {
+            window.initAppUI();
+        });
+    </script>
+</body>
+</html>
