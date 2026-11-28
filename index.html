@@ -127,7 +127,7 @@
                     <span class="text-[11px] font-bold uppercase tracking-wider text-amber-900">En lavage / rép. SDIS 31</span>
                     <div class="mt-1 flex items-baseline gap-2">
                         <span id="kpi-attente-total" class="text-3xl font-extrabold text-amber-700">0</span>
-                        <span class="text-xs font-semibold text-amber-900">pièce(s) partie(s)</span>
+                        <span class="text-xs font-semibold text-amber-900">pièce(s) restante(s)</span>
                     </div>
                     <div id="kpi-attente-detail" class="mt-1.5 text-xs font-medium text-amber-800">0 veste • 0 surpantalon</div>
                 </div>
@@ -411,7 +411,7 @@
                                 <input type="date" id="retour-date" class="w-full px-3 py-2 text-sm font-bold bg-white border border-emerald-300 rounded-xl">
                             </div>
                             <div class="text-xs text-emerald-950 flex items-center">
-                                <span><strong>Souplesse totale :</strong> Même si le SDIS 31 renvoie d'autres codes-barres ou une taille nouvelle, l'appli l'ajoute au <strong>Stock Réel</strong> et à l'inventaire des codes.</span>
+                                <span><strong>Livraison en plusieurs fois gérée :</strong> Chaque tenue revenue décompte automatiquement le bon en attente (ex. 2/5 reçues puis 5/5 Soldé).</span>
                             </div>
                         </div>
 
@@ -484,7 +484,7 @@
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="bg-amber-600 text-white px-4 py-3.5">
                             <h3 class="font-bold text-sm">Bons d'envoi SDIS 31</h3>
-                            <p class="text-[11px] text-amber-100">Suivi des envois (clôture sans modifier le stock des tailles)</p>
+                            <p class="text-[11px] text-amber-100">Décompte automatique même en plusieurs livraisons</p>
                         </div>
                         <div id="batches-history-list" class="p-4 space-y-3 max-h-[380px] overflow-y-auto"></div>
                     </div>
@@ -1313,12 +1313,14 @@
             sEcartEl.textContent = sEcart < 0 ? `Manque ${Math.abs(sEcart)} surpantalon(s)` : (sEcart > 0 ? `Surplus +${sEcart} surpantalon(s)` : 'Stock tampon atteint (0 écart)');
             sEcartEl.className = `mt-1.5 text-xs font-bold ${sEcart < 0 ? 'text-[#c1121f]' : 'text-emerald-700'}`;
 
-            // Calcul des tenues actuellement en attente au SDIS 31
+            // Calcul des tenues actuellement restantes en attente au SDIS 31 (en tenant compte des retours partiels)
             let attVestes = 0, attSurp = 0;
             (appState.batches || []).forEach(b => {
                 if (!b.returned) {
-                    attVestes += (b.vestesCount || 0);
-                    attSurp += (b.surpCount || 0);
+                    const retV = b.returnedVestes || 0;
+                    const retS = b.returnedSurp || 0;
+                    attVestes += Math.max(0, (b.vestesCount || 0) - retV);
+                    attSurp += Math.max(0, (b.surpCount || 0) - retS);
                 }
             });
             const attTotal = attVestes + attSurp;
@@ -1548,6 +1550,8 @@
                 items: JSON.parse(JSON.stringify(appState.envoiDraft)),
                 vestesCount,
                 surpCount,
+                returnedVestes: 0,
+                returnedSurp: 0,
                 returned: false,
                 dateRetour: ''
             };
@@ -2006,18 +2010,38 @@
                 }
             });
 
-            // 2. Solder automatiquement les bons en attente à hauteur des pièces reçues
+            // 2. Décompte progressif (FIFO) sur les bons en attente : gère parfaitement les retours en 2 ou plusieurs fois
             let remV = items.filter(i => i.type === 'VESTE').length;
             let remS = items.filter(i => i.type === 'SURPANTALON').length;
             for (let i = appState.batches.length - 1; i >= 0; i--) {
                 const b = appState.batches[i];
-                if (!b.returned && (remV > 0 || remS > 0)) {
-                    if (remV >= (b.vestesCount || 0) && remS >= (b.surpCount || 0)) {
-                        remV -= (b.vestesCount || 0);
-                        remS -= (b.surpCount || 0);
-                        b.returned = true;
-                        b.dateRetour = dateRet;
-                    }
+                if (b.returned) continue;
+
+                const totalV = b.vestesCount || 0;
+                const totalS = b.surpCount || 0;
+                let curV = b.returnedVestes || 0;
+                let curS = b.returnedSurp || 0;
+
+                const needV = Math.max(0, totalV - curV);
+                const needS = Math.max(0, totalS - curS);
+
+                if (remV > 0 && needV > 0) {
+                    const takeV = Math.min(remV, needV);
+                    curV += takeV;
+                    remV -= takeV;
+                }
+                if (remS > 0 && needS > 0) {
+                    const takeS = Math.min(remS, needS);
+                    curS += takeS;
+                    remS -= takeS;
+                }
+
+                b.returnedVestes = curV;
+                b.returnedSurp = curS;
+
+                if (curV >= totalV && curS >= totalS) {
+                    b.returned = true;
+                    b.dateRetour = dateRet;
                 }
             }
 
@@ -2048,7 +2072,9 @@
                 `Confirmez-vous la clôture administrative du bon du ${formatDateFR(b.dateEnvoi)} (${b.vestesCount} veste(s), ${b.surpCount} surpantalon(s)) ? Le stock réel par taille ne sera pas modifié.`,
                 "Oui, clôturer le bon",
                 () => {
-                    // Clôture uniquement le bon d'envoi sans réinjecter les anciennes tailles (évite tout décalage si le SDIS renvoie d'autres tailles)
+                    // Clôture uniquement le bon d'envoi sans réinjecter les anciennes tailles
+                    b.returnedVestes = b.vestesCount || 0;
+                    b.returnedSurp = b.surpCount || 0;
                     b.returned = true;
                     b.dateRetour = dateRet;
 
@@ -2111,16 +2137,26 @@
                 if (!appState.batches || appState.batches.length === 0) {
                     bList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aucun bon d'envoi enregistré.</p>`;
                 } else {
-                    bList.innerHTML = appState.batches.map(b => `
+                    bList.innerHTML = appState.batches.map(b => {
+                        const retV = b.returned ? (b.vestesCount || 0) : (b.returnedVestes || 0);
+                        const retS = b.returned ? (b.surpCount || 0) : (b.returnedSurp || 0);
+                        const hasPartial = !b.returned && (retV > 0 || retS > 0);
+                        const statusLabel = b.returned ? 'Soldé' : (hasPartial ? 'Retour partiel' : 'En lavage');
+                        const statusClass = b.returned
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : (hasPartial ? 'bg-sky-100 text-sky-900' : 'bg-amber-200 text-amber-950');
+
+                        return `
                         <div class="p-3 rounded-xl border ${b.returned ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/70 border-amber-300'} space-y-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <span class="text-xs font-extrabold text-slate-900">Envoi du ${formatDateFR(b.dateEnvoi)}</span>
                                     <span class="block text-[11px] font-semibold text-slate-600">${b.vestesCount} veste(s) • ${b.surpCount} surp. (${b.sacs} sac)</span>
+                                    ${!b.returned ? `<span class="block text-[11px] font-bold text-[#0077b6] mt-0.5">Reçu : ${retV}/${b.vestesCount || 0} veste(s) • ${retS}/${b.surpCount || 0} surp.</span>` : ''}
                                 </div>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${b.returned ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">
-                                        ${b.returned ? 'Soldé' : 'En lavage'}
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${statusClass}">
+                                        ${statusLabel}
                                     </span>
                                     <button type="button" onclick="deleteBatch('${b.id}')" title="Supprimer ce bon" class="w-6 h-6 rounded-lg bg-red-100 hover:bg-red-200 text-[#c1121f] font-extrabold text-xs flex items-center justify-center">✕</button>
                                 </div>
@@ -2130,7 +2166,8 @@
                                 <button type="button" onclick="reprintBatchPDF('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold">PDF</button>
                                 <button type="button" onclick="relaunchBatchOutlook('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[#0077b6] text-[11px] font-bold">Mail</button>
                             </div>
-                        </div>`).join('');
+                        </div>`;
+                    }).join('');
                 }
             }
 
