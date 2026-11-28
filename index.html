@@ -382,7 +382,7 @@
                             </button>
                             <button type="button" onclick="validateAndSendOutlook()" class="px-5 py-2.5 rounded-xl bg-[#0077b6] hover:bg-[#1e3a5f] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                Valider le départ & Générer PDF + Outlook
+                                Valider & Envoyer par Mail (PDF joint)
                             </button>
                         </div>
                     </div>
@@ -570,148 +570,20 @@
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Message type accompagnant la fiche PDF</label>
                                 <textarea id="param-email-body" rows="4" onchange="saveEmailBody(this.value)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"></textarea>
                             </div>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Colonne 2 : Stock Tampon Cible (Verrouillé), Inventaire (Verrouillé) & Sauvegarde -->
-                <div class="space-y-6">
-                    <!-- ZONE VERROUILLÉE 1 : STOCK TAMPON IDÉAL (CIBLE CS RIEUMES) -->
-                    <div class="bg-white rounded-2xl border-2 border-sky-300 shadow-sm overflow-hidden">
-                        <button type="button" onclick="toggleSecureTamponZone()" class="w-full px-4 sm:px-5 py-4 bg-sky-50 hover:bg-sky-100/80 flex items-center justify-between gap-3 text-left transition">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-[#0077b6] text-white flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            <!-- Envoi direct automatique avec pièce jointe PDF (EmailJS optionnel) -->
+                            <div class="bg-white p-3.5 rounded-xl border border-sky-200 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs font-extrabold text-[#1e3a5f]">⚡ Envoi direct avec PDF en pièce jointe (Optionnel - EmailJS)</p>
+                                    <span id="emailjs-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Mode partage natif</span>
                                 </div>
-                                <div>
-                                    <h3 class="font-extrabold text-sm sm:text-base text-[#1e3a5f]">Réglage du Stock Tampon Idéal</h3>
-                                    <p class="text-xs text-slate-600">Protégé contre les clics accidentels (<span id="tampon-lock-summary">29 vestes / 29 surp.</span>)</p>
-                                </div>
-                            </div>
-                            <span id="secure-tampon-btn-label" class="px-3.5 py-2.5 rounded-xl bg-[#0077b6] text-white font-bold text-xs shadow-sm shrink-0">
-                                Déverrouiller ▼
-                            </span>
-                        </button>
-
-                        <div id="secure-tampon-zone" class="hidden p-4 sm:p-5 border-t border-sky-200 space-y-5 bg-sky-50/20">
-                            <!-- Ajout d'une nouvelle taille -->
-                            <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-                                <h4 class="font-bold text-xs uppercase tracking-wider text-[#1e3a5f]">+ Créer une nouvelle taille</h4>
-                                <form onsubmit="addNewSizeParam(event)" class="flex flex-col sm:flex-row gap-2">
-                                    <select id="param-add-size-type" class="px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl">
-                                        <option value="VESTE">Veste textile</option>
-                                        <option value="SURPANTALON">Surpantalon</option>
-                                    </select>
-                                    <input type="text" id="param-add-size-name" required placeholder="Taille (ex: 112 XL)" class="flex-1 px-3 py-2.5 text-sm uppercase border border-slate-300 rounded-xl">
-                                    <input type="number" id="param-add-size-target" value="0" min="0" placeholder="Cible" class="w-full sm:w-24 px-3 py-2.5 text-sm font-bold border border-slate-300 rounded-xl">
-                                    <button type="submit" class="px-4 py-2.5 bg-[#c1121f] hover:bg-red-800 text-white font-bold text-xs rounded-xl">Ajouter</button>
-                                </form>
-                            </div>
-
-                            <!-- Édition des quantités cibles -->
-                            <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-                                <h4 class="font-bold text-xs uppercase tracking-wider text-slate-700">Quantités cibles par taille (CIS Rieumes)</h4>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-96 overflow-y-auto text-xs">
-                                    <div>
-                                        <h5 class="font-extrabold text-[#1e3a5f] uppercase mb-2">Vestes (Total : <span id="param-sum-vestes">29</span>)</h5>
-                                        <div id="param-targets-vestes" class="space-y-2"></div>
-                                    </div>
-                                    <div>
-                                        <h5 class="font-extrabold text-[#1e3a5f] uppercase mb-2">Surpantalons (Total : <span id="param-sum-surp">29</span>)</h5>
-                                        <div id="param-targets-surp" class="space-y-2"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ZONE VERROUILLÉE 2 : INVENTAIRE PHYSIQUE & AJUSTEMENT MANUEL -->
-                    <div class="bg-white rounded-2xl border-2 border-amber-300 shadow-sm overflow-hidden">
-                        <button type="button" onclick="toggleSecureInventoryZone()" class="w-full px-4 sm:px-5 py-4 bg-amber-50 hover:bg-amber-100/80 flex items-center justify-between gap-3 text-left transition">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
-                                    <svg id="secure-lock-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                </div>
-                                <div>
-                                    <h3 class="font-extrabold text-sm sm:text-base text-amber-950">Inventaire physique & Stock Réel</h3>
-                                    <p class="text-xs text-amber-800">Scanner le stock de départ du CS ou corriger une quantité</p>
-                                </div>
-                            </div>
-                            <span id="secure-zone-btn-label" class="px-3.5 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs shadow-sm shrink-0">
-                                Déverrouiller ▼
-                            </span>
-                        </button>
-
-                        <div id="secure-inventory-zone" class="hidden p-4 sm:p-5 border-t border-amber-200 space-y-6 bg-amber-50/20">
-                            
-                            <!-- A) Scanner d'inventaire initial / comptage physique anti-doublon -->
-                            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 shadow-xs">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <h4 class="font-extrabold text-sm text-[#1e3a5f] flex items-center gap-2">
-                                            <span class="px-2 py-0.5 rounded bg-[#1e3a5f] text-white text-[10px]">ÉTAPE 1</span>
-                                            Scanner d'inventaire initial (Anti-doublon)
-                                        </h4>
-                                        <p class="text-xs text-slate-600 mt-0.5">
-                                            Scannez à la chaîne toutes les tenues présentes au CS.
-                                        </p>
-                                    </div>
-                                    <button type="button" onclick="toggleScanner('inventaire')" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1e3a5f] hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        Activer Caméra Inventaire
-                                    </button>
-                                </div>
-
-                                <div id="scanner-container-inventaire" class="hidden rounded-xl overflow-hidden bg-black max-w-sm mx-auto border border-slate-300">
-                                    <div id="reader-inventaire" class="w-full"></div>
-                                    <div class="p-2.5 bg-slate-900 text-center">
-                                        <button type="button" onclick="stopScanner()" class="text-xs text-red-400 font-bold hover:underline">Fermer la caméra</button>
-                                    </div>
-                                </div>
-
-                                <form onsubmit="handleAddInventoryForm(event)" class="flex flex-col sm:flex-row gap-2">
-                                    <input type="text" id="inventaire-barcode-input" placeholder="Code-barres (ex: VES88M0432)..." class="flex-1 px-3.5 py-2.5 text-sm font-mono uppercase bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1e3a5f] outline-none">
-                                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
-                                        + Enregistrer en Stock
-                                    </button>
-                                </form>
-
-                                <!-- Alerte visuelle anti-doublon -->
-                                <div id="inventaire-duplicate-alert" class="hidden p-3 rounded-xl bg-red-100 border border-red-300 text-[#c1121f] text-xs font-extrabold flex items-center gap-2">
-                                    <span>⚠️ DOUBLON BLOQUÉ :</span>
-                                    <span id="inventaire-duplicate-msg">Ce code-barres est déjà enregistré en stock !</span>
-                                </div>
-
-                                <!-- Liste des derniers codes scannés en inventaire -->
-                                <div class="border-t border-slate-100 pt-3">
-                                    <div class="flex items-center justify-between mb-2">
-                                        <span class="text-xs font-bold text-slate-700">Étiquettes enregistrées (<span id="inv-list-count">0</span>) :</span>
-                                    </div>
-                                    <div id="inventaire-codes-pills" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
-                                </div>
-
-                                <!-- Boutons de remise à zéro & sauvegarde -->
-                                <div class="pt-3 border-t border-slate-200 flex flex-wrap gap-2">
-                                    <button type="button" onclick="confirmResetToZero()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs transition">
-                                        Remettre le Stock Réel à 0
-                                    </button>
-                                    <button type="button" onclick="resetAllForProduction()" class="px-3.5 py-2 rounded-xl bg-[#c1121f] hover:bg-red-800 text-white font-bold text-xs transition">
-                                        🧹 Effacer tous les tests (Départ réel vierge)
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- B) Sauvegarde / Restauration fichier JSON -->
-                            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
-                                <h4 class="font-bold text-xs uppercase tracking-wider text-slate-700">Sauvegarde locale de secours (JSON)</h4>
-                                <div class="flex flex-wrap gap-2">
-                                    <button type="button" onclick="exportDataJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
-                                        Exporter la sauvegarde (.json)
-                                    </button>
-                                    <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer transition">
-                                        Restaurer un fichier (.json)
-                                        <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
-                                    </label>
+                                <p class="text-[11px] text-slate-600">
+                                    Sur mobile/tablette, le PDF est déjà attaché automatiquement via le partage natif. Pour l'envoyer aussi en 1 clic depuis un PC sans ouvrir Outlook, renseignez vos clés gratuites <strong>EmailJS</strong> (avec variables <code class="bg-slate-100 px-1 rounded">to_email</code>, <code class="bg-slate-100 px-1 rounded">subject</code>, <code class="bg-slate-100 px-1 rounded">message</code> et pièce jointe <code class="bg-slate-100 px-1 rounded">pdf_base64</code>) :
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <input type="text" id="param-ejs-service" placeholder="Service ID (service_...)" onchange="saveEmailJSSettings()" class="px-2.5 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg">
+                                    <input type="text" id="param-ejs-template" placeholder="Template ID (template_...)" onchange="saveEmailJSSettings()" class="px-2.5 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg">
+                                    <input type="text" id="param-ejs-public" placeholder="Public Key (user_ / ...)" onchange="saveEmailJSSettings()" class="px-2.5 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg">
                                 </div>
                             </div>
                         </div>
@@ -1162,6 +1034,7 @@
                 retourDraft: [],
                 batches: [],
                 returns: [],
+                emailjsConfig: { serviceId: '', templateId: '', publicKey: '' },
                 logosCache: { cs: null, sdis: null }
             };
         };
@@ -1601,13 +1474,12 @@
             setTimeout(() => openPortiqueQuickCountModal(), 400);
         };
 
-        window.validateAndSendOutlook = function() {
+        window.validateAndSendOutlook = async function() {
             const batch = createBatchFromDraft();
             if (!batch) return;
-            buildSDIS31PDF(batch, 'download');
-            launchOutlookForBatch(batch);
-            showToast("Bon validé, PDF téléchargé & Outlook ouvert !", "success");
-            setTimeout(() => openPortiqueQuickCountModal(), 500);
+            const pdfResult = buildSDIS31PDF(batch, 'both');
+            await sendBatchWithAttachment(batch, pdfResult);
+            setTimeout(() => openPortiqueQuickCountModal(), 600);
         };
 
         window.previewDraftPDF = function() {
@@ -1632,13 +1504,79 @@
             buildSDIS31PDF(previewBatch, 'preview');
         };
 
-        function launchOutlookForBatch(batch) {
-            const toList = (appState.emailRecipients || []).filter(r => r.checked).map(r => r.email).join(';');
+        function copyTextSilently(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            } catch (e) {}
+        }
+
+        async function sendBatchWithAttachment(batch, pdfResult) {
+            const recipients = (appState.emailRecipients || []).filter(r => r.checked).map(r => r.email);
+            const toList = recipients.join(', ');
             const dateFr = formatDateFR(batch.dateEnvoi);
-            const subject = encodeURIComponent(`[CIS ${batch.csName}] Fiche de Suivi Enlèvement Tenues de Feu - ${dateFr} (${batch.vestesCount}V / ${batch.surpCount}S)`);
+            const subject = `[CIS ${batch.csName}] Fiche de Suivi Enlèvement Tenues de Feu - ${dateFr} (${batch.vestesCount}V / ${batch.surpCount}S)`;
             const detailLines = batch.items.map(i => `- ${i.type} | Taille ${i.size} | ${i.barcode} (${i.action})`).join('\n');
-            const bodyText = `${appState.emailBody || ''}\n\nDétail de l'envoi du ${dateFr} (${batch.sacs} sac(s)) :\n${detailLines}\n\n(Pensez à joindre le fichier PDF téléchargé à cet e-mail)`;
-            window.location.href = `mailto:${toList}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+            const bodyText = `${appState.emailBody || ''}\n\nDétail de l'envoi du ${dateFr} (${batch.sacs} sac(s)) :\n${detailLines}`;
+
+            // Copie automatique des destinataires dans le presse-papiers pour un collage en 1 clic si besoin
+            if (toList) copyTextSilently(toList);
+
+            // 1) Si EmailJS est configuré dans les paramètres : envoi direct avec PDF attaché sans même ouvrir Outlook
+            const ejs = appState.emailjsConfig || {};
+            if (ejs.serviceId && ejs.templateId && ejs.publicKey && pdfResult && pdfResult.base64) {
+                try {
+                    showToast("Envoi automatique du mail avec le PDF en pièce jointe...", "info");
+                    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            service_id: ejs.serviceId,
+                            template_id: ejs.templateId,
+                            user_id: ejs.publicKey,
+                            template_params: {
+                                to_email: toList,
+                                subject: subject,
+                                message: bodyText,
+                                filename: pdfResult.filename,
+                                pdf_base64: pdfResult.base64
+                            }
+                        })
+                    });
+                    if (res.ok) {
+                        showToast(`Mail envoyé directement avec ${pdfResult.filename} en pièce jointe !`, "success");
+                        return;
+                    }
+                } catch (e) {
+                    console.warn("Échec envoi EmailJS, bascule sur partage natif :", e);
+                }
+            }
+
+            // 2) Partage natif avec pièce jointe PDF réelle (Smartphone, Tablette, Windows / Edge / Safari)
+            if (pdfResult && pdfResult.file && navigator.canShare && navigator.canShare({ files: [pdfResult.file] })) {
+                try {
+                    await navigator.share({
+                        title: subject,
+                        text: `${bodyText}\n\nDestinataires copiés : ${toList}`,
+                        files: [pdfResult.file]
+                    });
+                    showToast("Fiche PDF jointe prête à envoyer !", "success");
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            // 3) Repli PC classique : ouvre la messagerie par défaut avec les adresses déjà copiées
+            const mailtoTo = recipients.join(';');
+            window.location.href = `mailto:${mailtoTo}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText + '\n\n(Pièce jointe PDF téléchargée : ' + (pdfResult?.filename || '') + ')')}`;
+            showToast("PDF téléchargé & messagerie ouverte (adresses copiées) !", "success");
         }
 
         function formatDateFR(iso) {
@@ -1651,7 +1589,7 @@
         function buildSDIS31PDF(batch, mode = 'download') {
             if (!window.jspdf || !window.jspdf.jsPDF) {
                 showToast("Bibliothèque PDF en cours de chargement, réessayez.", "error");
-                return;
+                return null;
             }
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
@@ -1865,12 +1803,24 @@
             doc.setTextColor(30, 64, 175);
             doc.text('TOURNEZ SVP  ->', 266, Math.min(198, bottomY), { align: 'right' });
 
+            const filename = `Fiche_Suivi_SDIS31_${batch.csName}_${batch.dateEnvoi}.pdf`;
+
             if (mode === 'preview') {
                 const blobUrl = doc.output('bloburl');
                 window.open(blobUrl, '_blank');
-            } else {
-                doc.save(`Fiche_Suivi_SDIS31_${batch.csName}_${batch.dateEnvoi}.pdf`);
+                return null;
             }
+
+            const pdfBlob = doc.output('blob');
+            const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+            const dataUri = doc.output('datauristring');
+            const base64 = dataUri.includes(',') ? dataUri.split(',')[1] : '';
+
+            if (mode === 'download' || mode === 'both') {
+                doc.save(filename);
+            }
+            return { filename, blob: pdfBlob, file: pdfFile, base64 };
+        }
         }
 
         // ==================== ONGLET 3 : RETOUR LIVRAISON SDIS 31 ====================
@@ -2053,9 +2003,11 @@
             if (b) buildSDIS31PDF(b, 'download');
         };
 
-        window.relaunchBatchOutlook = function(batchId) {
+        window.relaunchBatchOutlook = async function(batchId) {
             const b = appState.batches.find(x => x.id === batchId);
-            if (b) launchOutlookForBatch(b);
+            if (!b) return;
+            const pdfResult = buildSDIS31PDF(b, 'blob_only');
+            await sendBatchWithAttachment(b, pdfResult);
         };
 
         window.deleteBatch = function(batchId) {
@@ -2205,6 +2157,17 @@
             showToast("Message type sauvegardé.", "success");
         };
 
+        window.saveEmailJSSettings = function() {
+            appState.emailjsConfig = {
+                serviceId: document.getElementById('param-ejs-service')?.value.trim() || '',
+                templateId: document.getElementById('param-ejs-template')?.value.trim() || '',
+                publicKey: document.getElementById('param-ejs-public')?.value.trim() || ''
+            };
+            saveState();
+            renderSettings();
+            showToast("Configuration EmailJS enregistrée.", "success");
+        };
+
         window.addNewSizeParam = function(e) {
             e.preventDefault();
             const type = document.getElementById('param-add-size-type').value;
@@ -2340,6 +2303,22 @@
             if (csInp) csInp.value = appState.csName || 'RIEUMES';
             if (respInp) respInp.value = appState.responsable || '';
             if (bodyInp) bodyInp.value = appState.emailBody || '';
+
+            const ejs = appState.emailjsConfig || {};
+            const ejsServ = document.getElementById('param-ejs-service');
+            const ejsTpl = document.getElementById('param-ejs-template');
+            const ejsPub = document.getElementById('param-ejs-public');
+            const ejsPill = document.getElementById('emailjs-status-pill');
+            if (ejsServ) ejsServ.value = ejs.serviceId || '';
+            if (ejsTpl) ejsTpl.value = ejs.templateId || '';
+            if (ejsPub) ejsPub.value = ejs.publicKey || '';
+            if (ejsPill) {
+                const isReady = Boolean(ejs.serviceId && ejs.templateId && ejs.publicKey);
+                ejsPill.textContent = isReady ? 'Envoi auto PDF actif' : 'Mode partage natif';
+                ejsPill.className = isReady
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+            }
 
             const mails = appState.emailRecipients || [];
             const mailSummary = document.getElementById('emails-lock-summary');
