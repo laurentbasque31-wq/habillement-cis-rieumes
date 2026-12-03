@@ -733,21 +733,33 @@
 
     <!-- ==================== MODALE COMPTAGE RAPIDE DU PORTIQUE PROPRE ==================== -->
     <div id="portique-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-2 sm:p-4">
-        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in">
             <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div>
-                    <h3 class="font-extrabold text-sm sm:text-base">📋 Comptage du Portique Propre (Panier sécurisé)</h3>
-                    <p class="text-[11px] text-emerald-100">Démarre à 0 tout seul • Votre Stock Réel ne bouge que lorsque vous validez à la fin</p>
+                    <h3 class="font-extrabold text-sm sm:text-base">📋 Comptage du Portique Propre (en 2 étapes séparées)</h3>
+                    <p class="text-[11px] text-emerald-100">Comptez et validez les Vestes d'un côté, puis les Surpantalons de l'autre</p>
                 </div>
                 <button type="button" onclick="cancelPortiqueQuickCountModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center" title="Annuler sans modifier le stock">✕</button>
             </div>
 
+            <!-- Sélecteur d'étape : 1. Vestes | 2. Surpantalons -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1.5 gap-1.5 border-b border-slate-200 shrink-0">
+                <button type="button" id="portique-step-btn-VESTE" onclick="switchPortiqueStep('VESTE')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-[#1e3a5f] text-white shadow-sm transition flex items-center justify-center gap-2">
+                    <span>1. Vestes Textiles</span>
+                    <span id="portique-step-badge-VESTE" class="px-2 py-0.5 rounded-full text-[11px] bg-white/20">0</span>
+                </button>
+                <button type="button" id="portique-step-btn-SURPANTALON" onclick="switchPortiqueStep('SURPANTALON')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition flex items-center justify-center gap-2">
+                    <span>2. Surpantalons</span>
+                    <span id="portique-step-badge-SURPANTALON" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700">0</span>
+                </button>
+            </div>
+
             <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
-                <!-- Zone Scanner Caméra & Saisie pour le Portique Propre -->
+                <!-- Zone Scanner Caméra & Saisie pour l'étape en cours -->
                 <div class="bg-emerald-50/80 border-2 border-dashed border-emerald-400 rounded-xl p-3.5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
-                            Tenues comptées sur le portique : <span id="portique-scan-session-count" class="text-sm px-2 py-0.5 rounded bg-emerald-700 text-white">0</span>
+                        <span id="portique-step-scan-title" class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
+                            Vestes comptées dans ce panier : <span id="portique-scan-session-count" class="text-sm px-2 py-0.5 rounded bg-emerald-700 text-white">0</span>
                         </span>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="toggleScanner('portique')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-sm transition">
@@ -765,49 +777,37 @@
                     </div>
 
                     <form onsubmit="handleAddPortiqueScanForm(event)" class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="portique-barcode-input" placeholder="Code-barres sur le portique (ex: VES96M0347)..." class="flex-1 px-3.5 py-2 text-sm font-mono uppercase bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-700 outline-none">
+                        <input type="text" id="portique-barcode-input" placeholder="Code-barres veste (ex: VES96M0347)..." class="flex-1 px-3.5 py-2 text-sm font-mono uppercase bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-700 outline-none">
                         <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
-                            + Compter la tenue
+                            + Compter
                         </button>
                     </form>
 
-                    <!-- Alerte doublon lors du scan du portique -->
+                    <!-- Alerte doublon ou mauvaise famille lors du scan -->
                     <div id="portique-duplicate-alert" class="hidden p-2.5 rounded-xl bg-red-100 border border-red-300 text-[#c1121f] text-xs font-extrabold">
-                        ⚠️ Déjà comptée dans ce panier : <span id="portique-duplicate-msg"></span>
+                        ⚠️ <span id="portique-duplicate-msg"></span>
                     </div>
 
-                    <!-- Pilules des tenues scannées pendant ce comptage -->
+                    <!-- Pilules des tenues scannées pour cette étape -->
                     <div id="portique-scanned-pills" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
                 </div>
 
-                <!-- Récapitulatif temporaire par taille (ajustable aussi au doigt si code illisible) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Colonne Vestes Portique -->
-                    <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5">
-                        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200">
-                            <span class="font-extrabold text-xs uppercase text-[#1e3a5f]">Vestes comptées</span>
-                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#1e3a5f] text-white">Total : <span id="modal-portique-sum-vestes">0</span></span>
-                        </div>
-                        <div id="modal-portique-list-vestes" class="space-y-2"></div>
+                <!-- Liste par taille de l'étape active uniquement -->
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5">
+                    <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200">
+                        <span id="modal-portique-active-title" class="font-extrabold text-xs uppercase text-[#1e3a5f]">Détail par taille — Vestes Textiles</span>
+                        <span class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-[#1e3a5f] text-white">Total : <span id="modal-portique-active-sum">0</span></span>
                     </div>
-
-                    <!-- Colonne Surpantalons Portique -->
-                    <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5">
-                        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200">
-                            <span class="font-extrabold text-xs uppercase text-[#1e3a5f]">Surpantalons comptés</span>
-                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#1e3a5f] text-white">Total : <span id="modal-portique-sum-surp">0</span></span>
-                        </div>
-                        <div id="modal-portique-list-surp" class="space-y-2"></div>
-                    </div>
+                    <div id="modal-portique-active-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
                 </div>
             </div>
 
             <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
                 <button type="button" onclick="cancelPortiqueQuickCountModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition">
-                    Annuler (garder l'ancien stock)
+                    Fermer
                 </button>
-                <button type="button" onclick="commitPortiqueQuickCountModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
-                    ✓ Valider & Remplacer le Stock Réel (<span id="portique-commit-total">0</span>)
+                <button type="button" id="portique-commit-btn" onclick="commitPortiqueStep()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                    ✓ Valider les Vestes (<span id="portique-commit-total">0</span>)
                 </button>
             </div>
         </div>
@@ -880,28 +880,23 @@
                     if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> Erreur synchro cloud`;
                 });
             } catch (e) {
-                if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mode local actif`;
+                if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Mode hors-ligne local`;
             }
         }
 
         window.pushStateToCloud = async function() {
-            if (!db || !currentUser || !stateDocRef || isApplyingRemoteUpdate) return;
+            if (!stateDocRef || isApplyingRemoteUpdate) return;
             try {
-                // On exclut logosCache du document cloud pour garder un payload ultra-léger (< 1 Mo)
-                const stateCopy = { ...window.appState, logosCache: { cs: null, sdis: null } };
                 await setDoc(stateDocRef, {
-                    payload: JSON.stringify(stateCopy),
-                    updatedAt: new Date().toISOString(),
-                    updatedBy: currentUser.uid
+                    payload: JSON.stringify(window.appState),
+                    updatedAt: new Date().toISOString()
                 });
             } catch (e) {
-                console.error("Erreur sauvegarde cloud :", e);
+                console.warn("Erreur écriture cloud :", e);
             }
         };
 
-        window.addEventListener('DOMContentLoaded', () => {
-            initCloudSync();
-        });
+        window.addEventListener('DOMContentLoaded', initCloudSync);
     </script>
 
     <!-- ==================== SCRIPT PRINCIPAL DE L'APPLICATION ==================== -->
@@ -910,38 +905,39 @@
         let pendingConfirmCallback = null;
 
         // ==================== MODALE DE CONFIRMATION PERSONNALISÉE ====================
-        window.openConfirmModal = function(title, message, confirmLabel, onConfirm) {
-            document.getElementById('confirm-modal-title').textContent = title;
-            document.getElementById('confirm-modal-message').textContent = message;
+        window.openConfirmModal = function(title, message, okLabel, onConfirm) {
+            document.getElementById('confirm-modal-title').textContent = title || 'Confirmation';
+            document.getElementById('confirm-modal-message').textContent = message || 'Voulez-vous vraiment continuer ?';
             const okBtn = document.getElementById('confirm-modal-ok-btn');
-            okBtn.textContent = confirmLabel || 'Oui, supprimer';
+            okBtn.textContent = okLabel || 'Oui, confirmer';
             pendingConfirmCallback = onConfirm;
-
-            okBtn.onclick = () => {
+            okBtn.onclick = function() {
                 const cb = pendingConfirmCallback;
                 closeConfirmModal();
                 if (typeof cb === 'function') cb();
             };
-
             const modal = document.getElementById('confirm-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         };
 
         window.closeConfirmModal = function() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
             pendingConfirmCallback = null;
+            const modal = document.getElementById('confirm-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         };
 
-        // ==================== COMPTAGE RAPIDE DU PORTIQUE PROPRE (PANIER TEMPORAIRE SÉCURISÉ) ====================
-        let portiqueDraftScanned = [];
+        // ==================== COMPTAGE RAPIDE DU PORTIQUE PROPRE (2 ÉTAPES : VESTES PUIS SURPANTALONS) ====================
+        let portiqueActiveStep = 'VESTE';
+        let portiqueDraftScanned = { VESTE: [], SURPANTALON: [] };
         let portiqueDraftCounts = { VESTE: {}, SURPANTALON: {} };
 
-        window.openPortiqueQuickCountModal = function() {
-            // Démarre toujours proprement à 0 dans un panier temporaire sans toucher au Stock Réel existant
-            portiqueDraftScanned = [];
+        window.openPortiqueQuickCountModal = function(initialStep = 'VESTE') {
+            portiqueActiveStep = initialStep;
+            portiqueDraftScanned = { VESTE: [], SURPANTALON: [] };
             portiqueDraftCounts = { VESTE: {}, SURPANTALON: {} };
             (appState.sizes.VESTE || []).forEach(sz => portiqueDraftCounts.VESTE[sz] = 0);
             (appState.sizes.SURPANTALON || []).forEach(sz => portiqueDraftCounts.SURPANTALON[sz] = 0);
@@ -954,53 +950,62 @@
             modal.classList.add('flex');
         };
 
+        window.switchPortiqueStep = function(step) {
+            portiqueActiveStep = step;
+            const dupBox = document.getElementById('portique-duplicate-alert');
+            if (dupBox) dupBox.classList.add('hidden');
+            renderPortiqueQuickCountModal();
+        };
+
         window.cancelPortiqueQuickCountModal = function() {
             stopScanner();
             const modal = document.getElementById('portique-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-            showToast("Comptage annulé : votre stock officiel est resté intact.", "info");
         };
 
-        window.commitPortiqueQuickCountModal = function() {
-            const totalCounted = Object.values(portiqueDraftCounts.VESTE).reduce((a, b) => a + b, 0)
-                               + Object.values(portiqueDraftCounts.SURPANTALON).reduce((a, b) => a + b, 0);
+        window.commitPortiqueStep = function() {
+            const step = portiqueActiveStep;
+            const labelPlural = step === 'VESTE' ? 'Vestes' : 'Surpantalons';
+            const totalCounted = Object.values(portiqueDraftCounts[step]).reduce((a, b) => a + b, 0);
 
-            const applyReplacement = () => {
-                stopScanner();
-                // Remplace d'un seul coup le Stock Réel par le comptage du portique
-                Object.keys(appState.stockReel.VESTE).forEach(k => appState.stockReel.VESTE[k] = 0);
-                Object.keys(appState.stockReel.SURPANTALON).forEach(k => appState.stockReel.SURPANTALON[k] = 0);
-
-                Object.entries(portiqueDraftCounts.VESTE).forEach(([sz, qty]) => {
-                    ensureSizeExists('VESTE', sz);
-                    appState.stockReel.VESTE[sz] = qty;
-                });
-                Object.entries(portiqueDraftCounts.SURPANTALON).forEach(([sz, qty]) => {
-                    ensureSizeExists('SURPANTALON', sz);
-                    appState.stockReel.SURPANTALON[sz] = qty;
+            const applyStepReplacement = () => {
+                // Remplace UNIQUEMENT la famille en cours (Vestes OU Surpantalons) sans toucher à l'autre !
+                Object.keys(appState.stockReel[step]).forEach(k => appState.stockReel[step][k] = 0);
+                Object.entries(portiqueDraftCounts[step]).forEach(([sz, qty]) => {
+                    ensureSizeExists(step, sz);
+                    appState.stockReel[step][sz] = qty;
                 });
 
-                appState.inventaireCodes = JSON.parse(JSON.stringify(portiqueDraftScanned));
+                // Met à jour uniquement les codes-barres de cette famille dans l'inventaire CS
+                const otherCodes = (appState.inventaireCodes || []).filter(c => c.type !== step);
+                appState.inventaireCodes = [...portiqueDraftScanned[step], ...otherCodes];
+
                 saveState();
                 renderStockDashboard();
                 populateRetourManualSizes();
 
-                const modal = document.getElementById('portique-modal');
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                showToast(`Stock Réel mis à jour avec les ${totalCounted} tenue(s) du portique !`, "success");
+                if (step === 'VESTE') {
+                    showToast(`✓ ${totalCounted} Veste(s) validée(s) ! Passez aux Surpantalons si besoin.`, "success");
+                    switchPortiqueStep('SURPANTALON');
+                } else {
+                    stopScanner();
+                    const modal = document.getElementById('portique-modal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    showToast(`✓ ${totalCounted} Surpantalon(s) validé(s) ! Portique à jour.`, "success");
+                }
             };
 
             if (totalCounted === 0) {
                 openConfirmModal(
-                    "Portique vide (0 tenue comptée)",
-                    "Vous n'avez compté aucune tenue dans ce panier. Voulez-vous vraiment enregistrer un Stock Réel à 0 sur tout le portique ?",
-                    "Oui, mettre le portique à 0",
-                    applyReplacement
+                    `0 ${labelPlural.toLowerCase()} compté(s) ?`,
+                    `Vous n'avez compté aucun(e) ${labelPlural.toLowerCase()} dans cette étape. Voulez-vous vraiment enregistrer 0 ${labelPlural.toLowerCase()} au Stock Réel ?`,
+                    `Oui, mettre les ${labelPlural} à 0`,
+                    applyStepReplacement
                 );
             } else {
-                applyReplacement();
+                applyStepReplacement();
             }
         };
 
@@ -1020,12 +1025,19 @@
             const dupBox = document.getElementById('portique-duplicate-alert');
             const dupMsg = document.getElementById('portique-duplicate-msg');
 
-            if (portiqueDraftScanned.some(c => c.barcode === parsed.barcode)) {
+            // Si Hervé bippe un surpantalon alors qu'il est à l'étape Vestes (ou inversement), on le range quand même dans le bon panier et on le prévient !
+            const targetStep = parsed.type;
+            if (targetStep !== portiqueActiveStep) {
+                portiqueActiveStep = targetStep;
+            }
+
+            if (portiqueDraftScanned[targetStep].some(c => c.barcode === parsed.barcode)) {
                 playBeep(260);
                 if (dupBox && dupMsg) {
-                    dupMsg.textContent = `${parsed.barcode} (${parsed.size})`;
+                    dupMsg.textContent = `Déjà comptée : ${parsed.barcode} (${parsed.size})`;
                     dupBox.classList.remove('hidden');
                 }
+                renderPortiqueQuickCountModal();
                 showToast(`Déjà comptée : ${parsed.barcode}`, 'error');
                 return;
             }
@@ -1033,29 +1045,30 @@
             if (dupBox) dupBox.classList.add('hidden');
             playBeep(880);
 
-            ensureSizeExists(parsed.type, parsed.size);
-            if (typeof portiqueDraftCounts[parsed.type][parsed.size] !== 'number') {
-                portiqueDraftCounts[parsed.type][parsed.size] = 0;
+            ensureSizeExists(targetStep, parsed.size);
+            if (typeof portiqueDraftCounts[targetStep][parsed.size] !== 'number') {
+                portiqueDraftCounts[targetStep][parsed.size] = 0;
             }
-            portiqueDraftCounts[parsed.type][parsed.size] += 1;
+            portiqueDraftCounts[targetStep][parsed.size] += 1;
 
-            portiqueDraftScanned.unshift({
+            portiqueDraftScanned[targetStep].unshift({
                 barcode: parsed.barcode,
-                type: parsed.type,
+                type: targetStep,
                 size: parsed.size,
                 date: new Date().toISOString().split('T')[0]
             });
 
             renderPortiqueQuickCountModal();
-            showToast(`Panier portique +1 : ${parsed.type === 'VESTE' ? 'Veste' : 'Surpantalon'} ${parsed.size}`, 'success');
+            showToast(`${targetStep === 'VESTE' ? 'Veste' : 'Surpantalon'} +1 : ${parsed.size}`, 'success');
         };
 
         window.removePortiqueScannedItem = function(barcode) {
-            const entry = portiqueDraftScanned.find(c => c.barcode === barcode);
+            const step = portiqueActiveStep;
+            const entry = portiqueDraftScanned[step].find(c => c.barcode === barcode);
             if (!entry) return;
-            portiqueDraftScanned = portiqueDraftScanned.filter(c => c.barcode !== barcode);
-            if (portiqueDraftCounts[entry.type] && typeof portiqueDraftCounts[entry.type][entry.size] === 'number') {
-                portiqueDraftCounts[entry.type][entry.size] = Math.max(0, portiqueDraftCounts[entry.type][entry.size] - 1);
+            portiqueDraftScanned[step] = portiqueDraftScanned[step].filter(c => c.barcode !== barcode);
+            if (portiqueDraftCounts[step] && typeof portiqueDraftCounts[step][entry.size] === 'number') {
+                portiqueDraftCounts[step][entry.size] = Math.max(0, portiqueDraftCounts[step][entry.size] - 1);
             }
             renderPortiqueQuickCountModal();
         };
@@ -1068,15 +1081,49 @@
         };
 
         function renderPortiqueQuickCountModal() {
-            const countEl = document.getElementById('portique-scan-session-count');
-            if (countEl) countEl.textContent = portiqueDraftScanned.length;
+            const step = portiqueActiveStep;
+            const isVeste = step === 'VESTE';
+
+            const totalVestes = Object.values(portiqueDraftCounts.VESTE).reduce((a, b) => a + b, 0);
+            const totalSurp = Object.values(portiqueDraftCounts.SURPANTALON).reduce((a, b) => a + b, 0);
+
+            // Mise à jour des 2 boutons d'étapes en haut
+            const btnV = document.getElementById('portique-step-btn-VESTE');
+            const btnS = document.getElementById('portique-step-btn-SURPANTALON');
+            const badgeV = document.getElementById('portique-step-badge-VESTE');
+            const badgeS = document.getElementById('portique-step-badge-SURPANTALON');
+
+            if (badgeV) badgeV.textContent = totalVestes;
+            if (badgeS) badgeS.textContent = totalSurp;
+
+            if (btnV && btnS) {
+                btnV.className = isVeste
+                    ? "py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-[#1e3a5f] text-white shadow-sm transition flex items-center justify-center gap-2"
+                    : "py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition flex items-center justify-center gap-2";
+                btnS.className = !isVeste
+                    ? "py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-[#1e3a5f] text-white shadow-sm transition flex items-center justify-center gap-2"
+                    : "py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition flex items-center justify-center gap-2";
+            }
+
+            const titleEl = document.getElementById('portique-step-scan-title');
+            if (titleEl) {
+                titleEl.innerHTML = `${isVeste ? 'Vestes' : 'Surpantalons'} scanné(s) : <span id="portique-scan-session-count" class="text-sm px-2 py-0.5 rounded bg-emerald-700 text-white">${portiqueDraftScanned[step].length}</span>`;
+            }
+
+            const inp = document.getElementById('portique-barcode-input');
+            if (inp) {
+                inp.placeholder = isVeste
+                    ? "Code-barres VESTE (ex: VES96M0347)..."
+                    : "Code-barres SURPANTALON (ex: SURP1L0480)...";
+            }
 
             const pillsEl = document.getElementById('portique-scanned-pills');
             if (pillsEl) {
-                if (portiqueDraftScanned.length === 0) {
-                    pillsEl.innerHTML = `<span class="text-[11px] text-slate-500">Le panier démarre à 0 : bippez les tenues pendues sur le portique.</span>`;
+                const list = portiqueDraftScanned[step] || [];
+                if (list.length === 0) {
+                    pillsEl.innerHTML = `<span class="text-[11px] text-slate-500">Panier ${isVeste ? 'Vestes' : 'Surpantalons'} à 0 : bippez les tenues ou ajustez les compteurs ci-dessous.</span>`;
                 } else {
-                    pillsEl.innerHTML = portiqueDraftScanned.map(c => `
+                    pillsEl.innerHTML = list.map(c => `
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[11px] font-mono font-bold text-emerald-950 shadow-2xs">
                             ${c.barcode} <span class="text-emerald-700">(${c.size})</span>
                             <button type="button" onclick="removePortiqueScannedItem('${c.barcode}')" class="text-[#c1121f] hover:text-red-900 ml-1">✕</button>
@@ -1085,16 +1132,18 @@
                 }
             }
 
-            let grandTotal = 0;
-            const renderGroup = (type, listId, sumId) => {
-                const container = document.getElementById(listId);
-                if (!container) return;
-                let total = 0;
-                const sizes = appState.sizes[type] || [];
+            const activeTitle = document.getElementById('modal-portique-active-title');
+            if (activeTitle) {
+                activeTitle.textContent = isVeste ? 'Détail par taille — Vestes Textiles' : 'Détail par taille — Surpantalons';
+            }
+
+            const container = document.getElementById('modal-portique-active-list');
+            const activeTotal = isVeste ? totalVestes : totalSurp;
+            if (container) {
+                const sizes = appState.sizes[step] || [];
                 container.innerHTML = sizes.map(sz => {
-                    const draftQty = (portiqueDraftCounts[type] && portiqueDraftCounts[type][sz]) || 0;
-                    const cible = (appState.stockCible[type] && appState.stockCible[type][sz]) || 0;
-                    total += draftQty;
+                    const draftQty = (portiqueDraftCounts[step] && portiqueDraftCounts[step][sz]) || 0;
+                    const cible = (appState.stockCible[step] && appState.stockCible[step][sz]) || 0;
                     return `
                     <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-2xs">
                         <div>
@@ -1102,22 +1151,23 @@
                             <span class="block text-[10px] font-semibold text-slate-400">Tampon cible : ${cible}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="adjustPortiqueCount('${type}', '${sz}', -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-red-100 text-slate-800 hover:text-[#c1121f] font-extrabold text-lg flex items-center justify-center active:scale-95 transition">−</button>
+                            <button type="button" onclick="adjustPortiqueCount('${step}', '${sz}', -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-red-100 text-slate-800 hover:text-[#c1121f] font-extrabold text-lg flex items-center justify-center active:scale-95 transition">−</button>
                             <span class="w-8 text-center font-extrabold text-base text-emerald-800">${draftQty}</span>
-                            <button type="button" onclick="adjustPortiqueCount('${type}', '${sz}', 1)" class="w-9 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold text-lg flex items-center justify-center active:scale-95 transition">+</button>
+                            <button type="button" onclick="adjustPortiqueCount('${step}', '${sz}', 1)" class="w-9 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold text-lg flex items-center justify-center active:scale-95 transition">+</button>
                         </div>
                     </div>`;
                 }).join('');
-                const sumEl = document.getElementById(sumId);
-                if (sumEl) sumEl.textContent = total;
-                grandTotal += total;
-            };
+            }
 
-            renderGroup('VESTE', 'modal-portique-list-vestes', 'modal-portique-sum-vestes');
-            renderGroup('SURPANTALON', 'modal-portique-list-surp', 'modal-portique-sum-surp');
+            const activeSumEl = document.getElementById('modal-portique-active-sum');
+            if (activeSumEl) activeSumEl.textContent = activeTotal;
 
-            const commitTotalEl = document.getElementById('portique-commit-total');
-            if (commitTotalEl) commitTotalEl.textContent = grandTotal;
+            const commitBtn = document.getElementById('portique-commit-btn');
+            if (commitBtn) {
+                commitBtn.innerHTML = isVeste
+                    ? `✓ Valider les Vestes (${totalVestes}) & Passer aux Surpantalons →`
+                    : `✓ Valider les Surpantalons (${totalSurp}) & Terminer`;
+            }
         }
 
         // ==================== ÉTAT PAR DÉFAUT & PERSISTANCE ====================
